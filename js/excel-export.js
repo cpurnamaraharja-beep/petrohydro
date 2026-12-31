@@ -167,7 +167,7 @@
     };
   }
 
-  function buildSheetXml(rows, colWidths, merges, isFirstSheet, sst) {
+  function buildSheetXml(rows, colWidths, merges, isFirstSheet, sst, hasDrawing) {
     const maxCol = colLetter(Math.max(colWidths.length, 1));
     const maxRow = Math.max(rows.length, 1);
     let xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
@@ -200,7 +200,6 @@
         } else if (typeof cell.v === 'number' && Number.isFinite(cell.v)) {
           xml += `<c r="${ref}"${sAttr}><v>${cell.v}</v></c>`;
         } else if (cell.v === '' || cell.v == null) {
-          // Native Excel empty styled cell (critical for clean merged cells!)
           xml += `<c r="${ref}"${sAttr}/>`;
         } else {
           const idx = sst.add(cell.v);
@@ -217,6 +216,9 @@
       xml += '</mergeCells>\n';
     }
     xml += '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>\n';
+    if (hasDrawing) {
+      xml += '<drawing r:id="rId1"/>\n';
+    }
     xml += '</worksheet>';
     return xml;
   }
@@ -705,20 +707,54 @@
       s3Rows.push({ cells: [{ v: item[0], s: 4 }, { v: item[1], s: 5 }, { v: item[2], s: 15 }, { v: item[3], s: 5 }], height: 22 });
     });
 
-    const sheet3Xml = buildSheetXml(s3Rows, [22, 24, 46, 52], s3Merges, false, sst);
+    const sheet3Xml = buildSheetXml(s3Rows, [22, 24, 46, 52], s3Merges, false, sst, false);
+
+    // ---------- SHEET 4: 2D_Elevation_Diagram (with Embedded 2D PNG) ----------
+    const pngBytes = (meta && meta.diagramPngBytes) ||
+      (global.PetroHydroDiagram && typeof document !== 'undefined' ? global.PetroHydroDiagram.renderElevationPngBytes(r, meta) : null);
+    const hasImg = !!(pngBytes && pngBytes.length > 0);
+
+    const s4Rows = [];
+    const s4Merges = ['A1:G1', 'A2:G2'];
+    s4Rows.push({ cells: [{ v: 'PETROHYDRO — 2D HYDRAULIC ELEVATION PROFILE & HGL DIAGRAM', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }], height: 24 });
+    s4Rows.push({ cells: [{ v: 'Visualisasi Elevasi Sumber (Z1), Pompa (Zp), Puncak Bukit (Z_high), Tujuan (Z2) & Garis Tekanan HGL', s: 2 }, { v: '', s: 2 }, { v: '', s: 2 }, { v: '', s: 2 }, { v: '', s: 2 }, { v: '', s: 2 }, { v: '', s: 2 }], height: 18 });
+    s4Rows.push({
+      cells: [
+        { v: 'Z1 Sumber (m)', s: 4 }, { v: 'Zp Pompa (m)', s: 4 }, { v: 'Z_high Bukit (m)', s: 4 },
+        { v: 'Z2 Tujuan (m)', s: 4 }, { v: 'Static ΔZ (m)', s: 4 }, { v: 'TDH Normal (m)', s: 4 }, { v: 'NPSHa (m)', s: 4 }
+      ],
+      height: 19
+    });
+    s4Rows.push({
+      cells: [
+        { f: `${S1}!$C$${R.Z1}`, v: r.Z1_m, s: 8 },
+        { f: `${S1}!$C$${R.Zp}`, v: r.Zp_m, s: 8 },
+        { f: `${S1}!$C$${R.Zhigh}`, v: r.hasHighPoint ? r.Zhigh_m : r.Z2_m, s: 8 },
+        { f: `${S1}!$C$${R.Z2}`, v: r.Z2_m, s: 8 },
+        { f: `${S1}!$C$${R.hStatZ}`, v: r.hStaticElev, s: 12 },
+        { f: `${S1}!$C$${R.TDH}`, v: r.TDH_dest_m, s: 12 },
+        { f: `${S1}!$C$${R.NPSHa}`, v: r.NPSHa_m, s: 12 }
+      ],
+      height: 20
+    });
+    const sheet4Xml = buildSheetXml(s4Rows, [16, 16, 18, 16, 16, 18, 16], s4Merges, false, sst, hasImg);
 
     // ---------- NATIVE MINIMAL OOXML PACKAGE ----------
+    const pngContentType = hasImg ? '  <Default Extension="png" ContentType="image/png"/>\n' : '';
+    const drawingOverride = hasImg ? '  <Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>\n' : '';
+
     const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
   <Default Extension="xml" ContentType="application/xml"/>
-  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+${pngContentType}  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
   <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
   <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
   <Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet4.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
   <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
   <Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>
-</Types>`;
+${drawingOverride}</Types>`;
 
     const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
@@ -729,8 +765,9 @@
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
   <sheets>
     <sheet name="Hydraulic_Calc_Sheet" sheetId="1" r:id="rId1"/>
-    <sheet name="System_Curve_Data" sheetId="2" r:id="rId2"/>
-    <sheet name="Standards_Basis" sheetId="3" r:id="rId3"/>
+    <sheet name="2D_Elevation_Diagram" sheetId="2" r:id="rId4"/>
+    <sheet name="System_Curve_Data" sheetId="3" r:id="rId2"/>
+    <sheet name="Standards_Basis" sheetId="4" r:id="rId3"/>
   </sheets>
   <calcPr fullCalcOnLoad="1"/>
 </workbook>`;
@@ -740,11 +777,12 @@
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
   <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
   <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/>
-  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
-  <Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>
+  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet4.xml"/>
+  <Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+  <Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>
 </Relationships>`;
 
-    return createZip([
+    const zipEntries = [
       { name: '[Content_Types].xml', content: contentTypes },
       { name: '_rels/.rels', content: rootRels },
       { name: 'xl/workbook.xml', content: workbookXml },
@@ -753,8 +791,53 @@
       { name: 'xl/sharedStrings.xml', content: sst.toXml() },
       { name: 'xl/worksheets/sheet1.xml', content: sheet1Xml },
       { name: 'xl/worksheets/sheet2.xml', content: sheet2Xml },
-      { name: 'xl/worksheets/sheet3.xml', content: sheet3Xml }
-    ]);
+      { name: 'xl/worksheets/sheet3.xml', content: sheet3Xml },
+      { name: 'xl/worksheets/sheet4.xml', content: sheet4Xml }
+    ];
+
+    if (hasImg) {
+      const sheet4Rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/>
+</Relationships>`;
+
+      const drawing1Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <xdr:twoCellAnchor editAs="oneCell">
+    <xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>5</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>
+    <xdr:to><xdr:col>8</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>27</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to>
+    <xdr:pic>
+      <xdr:nvPicPr>
+        <xdr:cNvPr id="2" name="PetroHydro 2D Elevation Profile"/>
+        <xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr>
+      </xdr:nvPicPr>
+      <xdr:blipFill>
+        <a:blip r:embed="rId1"/>
+        <a:stretch><a:fillRect/></a:stretch>
+      </xdr:blipFill>
+      <xdr:spPr>
+        <a:xfrm><a:off x="0" y="0"/><a:ext cx="9906000" cy="4191000"/></a:xfrm>
+        <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+      </xdr:spPr>
+    </xdr:pic>
+    <xdr:clientData/>
+  </xdr:twoCellAnchor>
+</xdr:wsDr>`;
+
+      const drawing1Rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image1.png"/>
+</Relationships>`;
+
+      zipEntries.push(
+        { name: 'xl/worksheets/_rels/sheet4.xml.rels', content: sheet4Rels },
+        { name: 'xl/drawings/drawing1.xml', content: drawing1Xml },
+        { name: 'xl/drawings/_rels/drawing1.xml.rels', content: drawing1Rels },
+        { name: 'xl/media/image1.png', content: pngBytes }
+      );
+    }
+
+    return createZip(zipEntries);
   }
 
   function downloadPetroHydroExcel(r, meta) {

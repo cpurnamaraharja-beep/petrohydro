@@ -25,7 +25,7 @@
         </div>
         <div>
           <div class="brand-title-row">
-            <h1 class="brand-title">PetroHydro <span style="font-size:12px;font-weight:700;color:#FB923C;">v3.1</span></h1>
+            <h1 class="brand-title">PetroHydro <span style="font-size:12px;font-weight:700;color:#FB923C;">v3.2</span></h1>
             <span class="std-pill">API 610 • ASME B36.10M • B31.4 • API 14E</span>
             <span id="netStatusPill" class="status-pill no-print">
               <span class="status-dot"></span>
@@ -222,6 +222,20 @@
             <text id="svgDeltaZ" x="1105" y="247" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#EA580C">+14.0 m</text>
           </g>
         </svg>
+      </div>
+    </section>
+
+    <!-- SECTION 1B: DYNAMIC 2D ELEVATION PROFILE & HYDRAULIC GRADE LINE (HGL) -->
+    <section class="card">
+      <div class="card-hdr light">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="dot dot-orange"></span>
+          <span>Profil Elevasi 2D Dinamis &amp; Hydraulic Grade Line (HGL) — Ikut Tersemat di File Excel (.xlsx)</span>
+        </div>
+        <span class="sub-tag" style="color:#64748B;">Otomatis menyesuaikan elevasi Sumber (Z1) vs Tujuan (Z2) baik menanjak (Uphill) maupun menurun (Downhill).</span>
+      </div>
+      <div style="padding:10px;background:#FFFFFF;overflow-x:auto;">
+        <canvas id="elevCanvas" width="1080" height="390" style="width:100%;max-width:1180px;height:auto;display:block;margin:0 auto;border:1px solid #E2E8F0;border-radius:8px;"></canvas>
       </div>
     </section>
 
@@ -716,6 +730,7 @@
 
   <!-- SCRIPTS (100% LOCAL, ZERO EXTERNAL CDN) -->
   <script src="./js/hydraulics.js"></script>
+  <script src="./js/diagram-2d.js"></script>
   <script src="./js/excel-export.js"></script>
   <script src="./js/app.js"></script>
 </body>

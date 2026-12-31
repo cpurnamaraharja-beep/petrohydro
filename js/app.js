@@ -374,6 +374,12 @@
 
     updateKPIs(lastResult);
     updateSVG(lastResult, fObj);
+    if (window.PetroHydroDiagram && $('elevCanvas')) {
+      window.PetroHydroDiagram.drawElevationProfile2D($('elevCanvas'), lastResult, {
+        project: $('metaProject').value,
+        tag: $('metaTag').value
+      });
+    }
     updateChecks(lastResult);
     updateTables(lastResult);
     drawCurveChart(lastResult);

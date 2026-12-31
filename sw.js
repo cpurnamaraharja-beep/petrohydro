@@ -1,4 +1,4 @@
-const CACHE_NAME = 'petrohydro-v3.1.0';
+const CACHE_NAME = 'petrohydro-v3.2.0';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './manifest.webmanifest',
   './icons/icon.svg',
   './js/hydraulics.js',
+  './js/diagram-2d.js',
   './js/excel-export.js',
   './js/app.js'
 ];
