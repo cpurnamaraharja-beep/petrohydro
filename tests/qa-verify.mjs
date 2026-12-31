@@ -49,6 +49,9 @@ const r5km = E.evaluateSystem({
   epsS_mm: 0.045, epsD_mm: 0.045, sumKS: 3, sumKD: 6, dpEqS_bar: 0, dpCV_bar: 1.2, dpEqD_bar: 0.4
 });
 assert(r5km.isLongDistance === true, 'Long-Distance Flag (>1 km)', `Ld=${r5km.Ld_m} m`);
+const hFromTotalEq = r5km.dis.f * (r5km.dis.L_total_eq_m / (r5km.idD_mm / 1000)) * r5km.dis.vHead;
+const hSumFricMinor = r5km.dis.hf + r5km.dis.hm;
+assert(Math.abs(hFromTotalEq - hSumFricMinor) < 1e-9, 'Actual + Equivalent Length Hydraulic Identity (L_tot,eq)', `L_act=${r5km.dis.L_actual_m} m, L_eq=${r5km.dis.L_eq_fittings_m.toFixed(1)} m, L_tot=${r5km.dis.L_total_eq_m.toFixed(1)} m (+${r5km.dis.eqRatioPct.toFixed(2)}%)`);
 assert(r5km.TDH_m > 100 && r5km.Pshutoff_barG > r5km.Pdis_barG, 'Long-Distance TDH & Shut-off Pressure', `TDH=${r5km.TDH_m.toFixed(1)} m, Pshut=${r5km.Pshutoff_barG.toFixed(1)} bar(g), Flange=${r5km.flangeRec.cls}`);
 assert(r5km.surge.dpSurge_bar > 5 && r5km.curvePoints.length === 16, 'Joukowsky Surge & 16-pt Exact System Curve', `ΔP_surge=${r5km.surge.dpSurge_bar.toFixed(1)} bar`);
 

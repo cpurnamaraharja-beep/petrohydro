@@ -465,6 +465,31 @@
       { v: '-', s: 14 }, { v: 'Laminar: 64/Re | Turbulen: Colebrook-White', s: 15 }
     ]);
 
+    R.LeqFit = addRow([
+      { v: 'Equivalent Length Belokan & Fittings', s: 5 }, { v: 'L_eq', s: 14 },
+      { f: `IF(C${R.fDarcy}>0,(C${R.sumK}*(C${R.ID_mm}/1000))/C${R.fDarcy},0)`, v: r.suc.L_eq_fittings_m, s: 8 },
+      { f: `IF(D${R.fDarcy}>0,(D${R.sumK}*(D${R.ID_mm}/1000))/D${R.fDarcy},0)`, v: r.dis.L_eq_fittings_m, s: 8 },
+      { v: 'm', s: 14 }, { v: 'Crane TP-410: L_eq = (ΣK × D) / f', s: 15 }
+    ]);
+    R.LtotEq = addRow([
+      { v: 'Total Equivalent Length (Actual + Fittings)', s: 4 }, { v: 'L_tot,eq', s: 14 },
+      { f: `C${R.L_m}+C${R.LeqFit}`, v: r.suc.L_total_eq_m, s: 12 },
+      { f: `D${R.L_m}+D${R.LeqFit}`, v: r.dis.L_total_eq_m, s: 12 },
+      { v: 'm', s: 14 }, { v: 'L_actual + L_eq (panjang efektif hidrolik)', s: 15 }
+    ]);
+    R.LtotKm = addRow([
+      { v: 'Total Equivalent Length (Kilometer)', s: 5 }, { v: 'L_tot,km', s: 14 },
+      { f: `C${R.LtotEq}/1000`, v: r.suc.L_total_eq_m / 1000, s: 9 },
+      { f: `D${R.LtotEq}/1000`, v: r.dis.L_total_eq_m / 1000, s: 9 },
+      { v: 'km', s: 14 }, { v: '= (L_actual + L_eq) / 1000', s: 15 }
+    ]);
+    R.eqPct = addRow([
+      { v: 'Kontribusi Belokan / Gangguan (% thd Actual)', s: 5 }, { v: '%L_eq', s: 14 },
+      { f: `IF(C${R.L_m}>0,(C${R.LeqFit}/C${R.L_m})*100,0)`, v: r.suc.eqRatioPct, s: 8 },
+      { f: `IF(D${R.L_m}>0,(D${R.LeqFit}/D${R.L_m})*100,0)`, v: r.dis.eqRatioPct, s: 8 },
+      { v: '%', s: 14 }, { v: '= (L_eq / L_actual) × 100%', s: 15 }
+    ]);
+
     R.vHead = addRow([
       { v: 'Velocity Head (v²/2g)', s: 5 }, { v: 'hv', s: 14 },
       { f: `C${R.vel}^2/(2*$C$${R.g})`, v: r.suc.vHead, s: 9 },
@@ -657,6 +682,7 @@
       ['Colebrook-White', 'Friction Factor (f)', '1/√f = -2·log10( (ε/D)/3.7 + 2.51/(Re·√f) )', 'Diselesaikan dengan iterasi Newton-Raphson (residual < 1e-8)'],
       ['Hagen-Poiseuille', 'Laminar Friction Factor', 'f = 64 / Re  (untuk Re < 2300)', 'Kritis untuk Heavy Crude Oil / fluida viskositas tinggi'],
       ['Crane TP-410', 'Minor Fittings Loss', 'hm = ΣK · (v² / 2g)', '90° Elb=0.30, 45°=0.16, Tee Thr=0.20, Tee Br=1.0, Gate=0.15, Check=2.0, Strainer=1.5'],
+      ['Crane TP-410', 'Equivalent Length (Belokan & Fittings)', 'L_eq = (ΣK · D) / f  |  L_total,eq = L_actual + L_eq', 'Konversi seluruh belokan, valve & gangguan menjadi panjang pipa lurus ekuivalen'],
       ['API 610 (12th Ed.)', 'Motor Sizing (Table 11)', '<22 kW: +25% | 22–55 kW: +15% | >55 kW: +10%', 'Driver harus mampu mengcover daya hingga end-of-curve'],
       ['HI 9.6.1 / API 610', 'NPSH Margin', 'NPSHa = (P1a - Pv)/(ρg) + (Z1 - Zp) - hLs', 'Disarankan margin NPSHa - NPSHr ≥ 1.0 m (atau rasio ≥ 1.1–1.3)'],
       ['API RP 14E', 'Erosional Velocity', 'Ve (ft/s) = C / √ρ (lb/ft³)', 'C=100 (kontinu), C=125 (intermiten), C=150 (corrosion resistant alloy)'],

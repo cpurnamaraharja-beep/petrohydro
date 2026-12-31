@@ -140,6 +140,12 @@
     const hExtra = dpExtra_Pa / (rho_kgm3 * G);
     const hTotal = hf + hm + hExtra;
 
+    // Crane TP-410 Equivalent Length of Fittings & Valves: Leq = (sumK * ID) / f
+    const L_actual_m = L_m;
+    const L_eq_fittings_m = f > 0 ? (sumK * ID_m) / f : 0;
+    const L_total_eq_m = L_actual_m + L_eq_fittings_m;
+    const eqRatioPct = L_actual_m > 0 ? (L_eq_fittings_m / L_actual_m) * 100 : 0;
+
     const dpFric_Pa = hf * rho_kgm3 * G;
     const dpMinor_Pa = hm * rho_kgm3 * G;
     const dpTotal_Pa = hTotal * rho_kgm3 * G;
@@ -152,6 +158,7 @@
 
     return {
       area, v, Re, regime, relRough, f, vHead,
+      L_actual_m, L_eq_fittings_m, L_total_eq_m, eqRatioPct,
       hf, hm, hExtra, hTotal,
       dpFric_bar: dpFric_Pa / 1e5,
       dpMinor_bar: dpMinor_Pa / 1e5,

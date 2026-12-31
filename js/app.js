@@ -453,6 +453,9 @@
     $('svgDeltaZ').textContent = `${dz >= 0 ? '+' : ''}${fmt(dz, 1)} ${lU}`;
 
     $('svgLs').textContent = formatSmartLength(r.Ls_m, r.isSI);
+    $('svgLeqS').textContent = '+' + formatSmartLength(r.suc.L_eq_fittings_m, r.isSI);
+    $('svgLtotS').textContent = formatSmartLength(r.suc.L_total_eq_m, r.isSI);
+    if ($('lblLeqS')) $('lblLeqS').textContent = `+${formatSmartLength(r.suc.L_eq_fittings_m, r.isSI)} (${fmt(r.suc.eqRatioPct, 1)}%)`;
     $('svgNpsS').textContent = `${r.npsS}" Sch ${r.schS}`;
     $('svgIdS').textContent = `${fmt(r.idS_mm * dMul, r.isSI ? 1 : 2)} ${dU}`;
     $('svgVs').textContent = `${fmt(r.suc.v * vMul, 2)} ${vU}`;
@@ -466,6 +469,9 @@
     $('svgMotor').textContent = `${r.motorRec.value} ${r.motorRec.unit}`;
 
     $('svgLd').textContent = formatSmartLength(r.Ld_m, r.isSI);
+    $('svgLeqD').textContent = '+' + formatSmartLength(r.dis.L_eq_fittings_m, r.isSI);
+    $('svgLtotD').textContent = formatSmartLength(r.dis.L_total_eq_m, r.isSI);
+    if ($('lblLeqD')) $('lblLeqD').textContent = `+${formatSmartLength(r.dis.L_eq_fittings_m, r.isSI)} (${fmt(r.dis.eqRatioPct, 1)}%)`;
     $('svgNpsD').textContent = `${r.npsD}" Sch ${r.schD}`;
     $('svgIdD').textContent = `${fmt(r.idD_mm * dMul, r.isSI ? 1 : 2)} ${dU}`;
     $('svgVd').textContent = `${fmt(r.dis.v * vMul, 2)} ${vU}`;
@@ -584,7 +590,9 @@
     const dp100U = r.isSI ? 'bar/100m' : 'psi/100ft';
 
     const pipeRows = [
-      ['Panjang Jalur Pipa', formatSmartLength(r.Ls_m, r.isSI), formatSmartLength(r.Ld_m, r.isSI), r.isSI ? 'm / km' : 'ft / mi'],
+      ['Actual Pipe Length (L_actual)', formatSmartLength(r.suc.L_actual_m, r.isSI), formatSmartLength(r.dis.L_actual_m, r.isSI), r.isSI ? 'm / km' : 'ft / mi'],
+      ['Equivalent Length Belokan/Fittings (L_eq)', `${formatSmartLength(r.suc.L_eq_fittings_m, r.isSI)} (+${fmt(r.suc.eqRatioPct, 1)}%)`, `${formatSmartLength(r.dis.L_eq_fittings_m, r.isSI)} (+${fmt(r.dis.eqRatioPct, 1)}%)`, 'ΣK·D / f'],
+      ['Total Equivalent Length (L_actual + L_eq)', formatSmartLength(r.suc.L_total_eq_m, r.isSI), formatSmartLength(r.dis.L_total_eq_m, r.isSI), r.isSI ? 'm / km' : 'ft / mi'],
       ['Inner Diameter (ID)', fmt(r.idS_mm * dMul, r.isSI ? 1 : 3), fmt(r.idD_mm * dMul, r.isSI ? 1 : 3), dU],
       ['Kecepatan Aliran (v)', fmt(r.suc.v * vMul, 2), fmt(r.dis.v * vMul, 2), vU],
       ['Kecepatan Erosional (Ve)', fmt(r.suc.ve_ms * vMul, 2), fmt(r.dis.ve_ms * vMul, 2), vU],
