@@ -1,4 +1,4 @@
-const CACHE_NAME = 'petrohydro-v3.0.1';
+const CACHE_NAME = 'petrohydro-v3.1.0';
 const ASSETS = [
   './',
   './index.html',
@@ -24,18 +24,18 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// Network-First when online (always gets latest fixes immediately), Cache-Fallback when offline
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((resp) => {
+    fetch(event.request)
+      .then((resp) => {
         if (resp && resp.status === 200 && resp.type === 'basic') {
           const copy = resp.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
         return resp;
-      }).catch(() => caches.match('./index.html'));
-    })
+      })
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
   );
 });
