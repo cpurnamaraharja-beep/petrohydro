@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="description" content="PetroHydro — Oil & Gas Pump & Piping Hydraulic Calculator (API 610, ASME B36.10M, ASME B31.4, API RP 14E, Crane TP-410) Offline & Online PWA + Live Excel Formula Export." />
+  <title>PetroHydro v3.0 — Oil &amp; Gas Pump &amp; Piping Hydraulic Calculator</title>
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <!-- Brand -->
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" fill="none" stroke="#FFFFFF" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="7" />
+            <path d="M12 5V2m0 20v-3M5 12H2m20 0h-3M12 12l4-4" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">PetroHydro</h1>
+            <span class="std-pill">API 610 • ASME B36.10M • B31.4 • API 14E</span>
+            <span id="netStatusPill" class="status-pill no-print">
+              <span class="status-dot"></span>
+              <span id="netStatusText">ONLINE • PWA READY</span>
+            </span>
+          </div>
+          <p class="brand-sub">Oil &amp; Gas Pump &amp; Long-Distance Piping Hydraulic Suite — Offline &amp; Online</p>
+        </div>
+      </div>
+
+      <!-- Project Metadata -->
+      <div class="meta-grid">
+        <div class="meta-item">
+          <label for="metaProject">Nama Proyek</label>
+          <input id="metaProject" type="text" value="CPF Gathering Facility" />
+        </div>
+        <div class="meta-item">
+          <label for="metaTag">Tag Pompa</label>
+          <input id="metaTag" type="text" value="P-101A/B" class="tag-input" />
+        </div>
+        <div class="meta-item">
+          <label for="metaRev">Revisi</label>
+          <input id="metaRev" type="text" value="Rev. 0 (IFA)" class="font-mono-num" />
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls-bar no-print">
+        <div class="unit-toggle" role="group" aria-label="Sistem Satuan">
+          <button id="btnUnitSI" class="unit-btn active" onclick="PetroHydroUI.setUnitSystem('SI')">SI / Metrik</button>
+          <button id="btnUnitUS" class="unit-btn" onclick="PetroHydroUI.setUnitSystem('US')">US Oilfield</button>
+        </div>
+
+        <select id="presetSelector" class="ctrl-select" onchange="PetroHydroUI.applyScenarioPreset(this.value)" aria-label="Pilih Skenario">
+          <option value="crude_transfer">Skenario 1: Crude Oil Transfer (450 m)</option>
+          <option value="water_injection">Skenario 2: Water Injection (1.2 km)</option>
+          <option value="diesel_loading">Skenario 3: Diesel / Solar Loading (180 m)</option>
+          <option value="condensate_booster">Skenario 4: Condensate Booster (320 m)</option>
+          <option value="crude_export_5km">Skenario 5: Crude Export Pipeline (5.0 km + Bukit)</option>
+        </select>
+
+        <button class="btn btn-excel" onclick="PetroHydroUI.exportExcel()" title="Download Excel (.xlsx) dengan Rumus Live, Standar & Jawaban">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+          Excel (.xlsx)
+        </button>
+
+        <button class="btn btn-qa" onclick="PetroHydroUI.openQAModal()">QA Self-Test</button>
+        <button class="btn btn-print" onclick="window.print()">Cetak PDF</button>
+        <button id="btnInstallPWA" class="btn btn-install hidden" onclick="PetroHydroUI.installPWA()">Install App</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN ==================== -->
+  <main class="container">
+
+    <!-- OFFLINE PROJECT STORAGE BAR -->
+    <div class="project-bar no-print">
+      <div class="project-bar-group">
+        <strong style="color:#0F172A;">Manajemen Proyek Offline:</strong>
+        <button class="btn btn-slate btn-sm" onclick="PetroHydroUI.saveLocalProject()">Simpan Lokal</button>
+        <select id="savedProjectsSel" class="ctrl-select" style="background:#F8FAFC;color:#0F172A;border-color:#CBD5E1;padding:4px 8px;" onchange="PetroHydroUI.loadLocalProject(this.value)">
+          <option value="">— Muat Proyek Tersimpan (0) —</option>
+        </select>
+      </div>
+      <div class="project-bar-group">
+        <button class="btn btn-slate btn-sm" onclick="PetroHydroUI.exportJSON()">Export .JSON</button>
+        <label class="btn btn-slate btn-sm" style="margin:0;cursor:pointer;">
+          Import .JSON
+          <input type="file" accept=".json" style="display:none;" onchange="PetroHydroUI.importJSON(event)" />
+        </label>
+      </div>
+    </div>
+
+    <!-- SECTION 1: INTERACTIVE P&ID & ELEVATION PROFILE (SVG) -->
+    <section class="card">
+      <div class="card-hdr light">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="dot dot-blue"></span>
+          <span>Skematik P&amp;ID &amp; Profil Elevasi Interaktif (Support &gt; 1 km &amp; High Point)</span>
+        </div>
+        <span class="sub-tag no-print" style="color:#64748B;">Klik bagian <strong>[1]–[5]</strong> pada skematik untuk menuju panel input terkait.</span>
+      </div>
+      <div class="svg-wrap">
+        <svg id="pidSvg" viewBox="0 0 1160 365" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="engGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#E2E8F0" stroke-width="0.6" />
+            </pattern>
+            <marker id="arrowOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#EA580C" />
+            </marker>
+          </defs>
+
+          <rect x="0" y="0" width="1160" height="365" fill="url(#engGrid)" rx="8" />
+
+          <!-- Datum Reference Line -->
+          <line x1="20" y1="285" x2="1140" y2="285" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="6 4" />
+          <text x="28" y="302" font-family="monospace" font-size="11" fill="#64748B" font-weight="600">DATUM POMPA (Zp = <tspan id="svgZp">0.0 m</tspan>)</text>
+
+          <!-- [1] SUCTION VESSEL -->
+          <g id="svgZone1" class="svg-zone" onclick="PetroHydroUI.focusSection(1)">
+            <rect x="35" y="18" width="185" height="24" rx="5" fill="#0F172A" />
+            <text x="45" y="34" font-family="sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">[1] SUCTION VESSEL / TANK</text>
+            <rect class="zone-outline" x="55" y="75" width="130" height="175" rx="14" fill="#FFFFFF" stroke="#334155" stroke-width="2.5" />
+            <path id="svgSuctionLiquid" d="M 57 145 L 183 145 L 183 236 Q 183 248 171 248 L 69 248 Q 57 248 57 236 Z" fill="#0284C7" fill-opacity="0.28" />
+            <line x1="57" y1="145" x2="183" y2="145" stroke="#0284C7" stroke-width="2" />
+            <polygon points="120,145 114,137 126,137" fill="#0284C7" />
+            <rect x="65" y="88" width="110" height="40" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+            <text x="120" y="104" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#0F172A">P1: <tspan id="svgP1">0.50 bar(g)</tspan></text>
+            <text x="120" y="120" text-anchor="middle" font-family="monospace" font-size="11" font-weight="600" fill="#0284C7">Z1: <tspan id="svgZ1">4.0 m</tspan></text>
+            <text id="svgFluidName" x="120" y="195" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#1E293B">Medium Crude Oil</text>
+            <text id="svgFluidProps" x="120" y="212" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#475569">ρ=860 kg/m³ | μ=12 cP</text>
+          </g>
+
+          <!-- [2] SUCTION PIPING -->
+          <g id="svgZone2" class="svg-zone" onclick="PetroHydroUI.focusSection(2)">
+            <path class="zone-outline" d="M 185 225 L 245 225 L 245 285 L 425 285" fill="none" stroke="#334155" stroke-width="11" stroke-linejoin="round" />
+            <path d="M 185 225 L 245 225 L 245 285 L 425 285" fill="none" stroke="#38BDF8" stroke-width="5" stroke-linejoin="round" class="flow-line-slow" />
+            <polygon points="285,275 301,285 285,295" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8" />
+            <polygon points="317,275 301,285 317,295" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8" />
+            <rect x="350" y="277" width="16" height="16" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6" />
+            <line x1="350" y1="277" x2="366" y2="293" stroke="#D97706" stroke-width="1.4" />
+            <rect x="215" y="132" width="205" height="78" rx="6" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5" />
+            <rect x="215" y="132" width="205" height="20" rx="5" fill="#0284C7" />
+            <text x="223" y="146" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">[2] PIPA SUCTION</text>
+            <text x="223" y="166" font-family="monospace" font-size="10.5" fill="#0F172A" font-weight="600">L=<tspan id="svgLs">25 m</tspan> | <tspan id="svgNpsS">8" Sch 40</tspan></text>
+            <text x="223" y="182" font-family="monospace" font-size="10.5" fill="#475569">ID=<tspan id="svgIdS">202.7 mm</tspan> | v=<tspan id="svgVs">1.03 m/s</tspan></text>
+            <text x="223" y="198" font-family="monospace" font-size="10.5" fill="#EA580C" font-weight="700">ΔPs=<tspan id="svgDPs">0.04 bar</tspan> (hL=<tspan id="svgHLs">0.48 m</tspan>)</text>
+          </g>
+
+          <!-- [3] CENTRIFUGAL PUMP -->
+          <g id="svgZone3" class="svg-zone" onclick="PetroHydroUI.focusSection(3)">
+            <rect x="425" y="307" width="80" height="10" rx="2" fill="#475569" />
+            <circle class="zone-outline" cx="465" cy="277" r="30" fill="#FFFFFF" stroke="#0F172A" stroke-width="3" />
+            <circle cx="465" cy="277" r="18" fill="#0284C7" fill-opacity="0.15" stroke="#0284C7" stroke-width="1.5" />
+            <path d="M 465 261 L 465 293 M 449 277 L 481 277 M 454 266 L 476 288 M 476 266 L 454 288" stroke="#0284C7" stroke-width="1.8" />
+            <rect x="457" y="237" width="16" height="16" fill="#334155" />
+            <rect x="405" y="18" width="215" height="92" rx="6" fill="#FFFFFF" stroke="#EA580C" stroke-width="1.8" />
+            <rect x="405" y="18" width="215" height="22" rx="5" fill="#EA580C" />
+            <text x="413" y="33" font-family="sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">[3] POMPA SENTRIFUGAL (API 610)</text>
+            <text x="413" y="54" font-family="monospace" font-size="11" font-weight="700" fill="#0F172A">Q = <tspan id="svgQ">120.0 m³/h</tspan></text>
+            <text x="413" y="70" font-family="monospace" font-size="11" font-weight="700" fill="#0284C7">TDH = <tspan id="svgTDH">85.4 m</tspan></text>
+            <text x="413" y="86" font-family="monospace" font-size="10.5" fill="#0F172A">NPSHa = <tspan id="svgNPSHa" font-weight="700">12.4 m</tspan> | η=<tspan id="svgEff">75%</tspan></text>
+            <text x="413" y="102" font-family="monospace" font-size="10.5" fill="#EA580C" font-weight="700">Motor = <tspan id="svgMotor">45 kW</tspan></text>
+            <line x1="465" y1="110" x2="465" y2="235" stroke="#EA580C" stroke-width="1.2" stroke-dasharray="4 3" />
+          </g>
+
+          <!-- [4] DISCHARGE PIPING -->
+          <g id="svgZone4" class="svg-zone" onclick="PetroHydroUI.focusSection(4)">
+            <path class="zone-outline" d="M 465 237 L 465 180 L 790 180 L 790 115 L 930 115" fill="none" stroke="#334155" stroke-width="10" stroke-linejoin="round" />
+            <path d="M 465 237 L 465 180 L 790 180 L 790 115 L 930 115" fill="none" stroke="#FB923C" stroke-width="4.5" stroke-linejoin="round" class="flow-line" />
+            <polygon points="535,171 555,180 535,189" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8" />
+            <line x1="555" y1="170" x2="555" y2="190" stroke="#0F172A" stroke-width="2.2" />
+            <polygon points="645,171 661,180 645,189" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8" />
+            <polygon points="677,171 661,180 677,189" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8" />
+            <line x1="661" y1="180" x2="661" y2="162" stroke="#0F172A" stroke-width="1.8" />
+            <path d="M 649 162 A 12 10 0 0 1 673 162 Z" fill="#0284C7" stroke="#0F172A" stroke-width="1.5" />
+            <text x="661" y="147" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#0284C7">FCV (ΔP=<tspan id="svgDPCV">0.80 bar</tspan>)</text>
+
+            <!-- Optional High Point Marker (Long-Distance > 1 km) -->
+            <g id="svgHighPointMarker" class="hidden">
+              <polygon points="755,115 790,62 825,115" fill="#FFEDD5" stroke="#EA580C" stroke-width="1.8" stroke-dasharray="3 2" />
+              <circle cx="790" cy="62" r="5" fill="#EA580C" />
+              <rect x="708" y="18" width="164" height="36" rx="5" fill="#FFF7ED" stroke="#EA580C" stroke-width="1.4" />
+              <text x="790" y="32" text-anchor="middle" font-family="sans-serif" font-size="9.5" font-weight="700" fill="#9A3412">HIGH POINT Z=<tspan id="svgZhigh">48.0 m</tspan></text>
+              <text x="790" y="46" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#EA580C">P_peak: <tspan id="svgPpeak">2.50 bar(a)</tspan></text>
+            </g>
+
+            <rect x="545" y="212" width="235" height="80" rx="6" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5" />
+            <rect x="545" y="212" width="235" height="20" rx="5" fill="#0284C7" />
+            <text x="553" y="226" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">[4] PIPA DISCHARGE</text>
+            <text x="553" y="246" font-family="monospace" font-size="10.5" fill="#0F172A" font-weight="600">L=<tspan id="svgLd">450 m</tspan> | <tspan id="svgNpsD">6" Sch 40</tspan></text>
+            <text x="553" y="262" font-family="monospace" font-size="10.5" fill="#475569">ID=<tspan id="svgIdD">154.1 mm</tspan> | v=<tspan id="svgVd">1.79 m/s</tspan></text>
+            <text x="553" y="278" font-family="monospace" font-size="10.5" fill="#EA580C" font-weight="700">ΔPd=<tspan id="svgDPd">1.12 bar</tspan> (hL=<tspan id="svgHLd">13.3 m</tspan>)</text>
+          </g>
+
+          <!-- [5] DISCHARGE VESSEL -->
+          <g id="svgZone5" class="svg-zone" onclick="PetroHydroUI.focusSection(5)">
+            <rect x="920" y="18" width="205" height="24" rx="5" fill="#0F172A" />
+            <text x="930" y="34" font-family="sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">[5] DISCHARGE VESSEL / HEADER</text>
+            <rect class="zone-outline" x="930" y="60" width="150" height="145" rx="22" fill="#FFFFFF" stroke="#334155" stroke-width="2.5" />
+            <path id="svgDischargeLiquid" d="M 932 130 L 1078 130 L 1078 183 Q 1078 203 1058 203 L 952 203 Q 932 203 932 183 Z" fill="#0284C7" fill-opacity="0.22" />
+            <line x1="932" y1="130" x2="1078" y2="130" stroke="#0284C7" stroke-width="2" />
+            <rect x="945" y="75" width="120" height="44" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+            <text x="1005" y="92" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#0F172A">P2: <tspan id="svgP2">5.00 bar(g)</tspan></text>
+            <text x="1005" y="109" text-anchor="middle" font-family="monospace" font-size="11" font-weight="600" fill="#EA580C">Z2: <tspan id="svgZ2">18.0 m</tspan></text>
+
+            <line x1="1105" y1="130" x2="1105" y2="285" stroke="#EA580C" stroke-width="1.8" marker-start="url(#arrowOrange)" marker-end="url(#arrowOrange)" />
+            <rect x="1062" y="220" width="86" height="32" rx="4" fill="#FFF7ED" stroke="#EA580C" stroke-width="1" />
+            <text x="1105" y="233" text-anchor="middle" font-family="sans-serif" font-size="9.5" font-weight="700" fill="#9A3412">Static ΔZ</text>
+            <text id="svgDeltaZ" x="1105" y="247" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#EA580C">+14.0 m</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SECTION 2: KPI SUMMARY CARDS -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Dynamic Head (TDH)</span>
+          <span class="badge badge-sky">API 610</span>
+        </div>
+        <div class="kpi-val-row">
+          <span id="kpiTDH" class="kpi-val font-mono-num">0.00</span>
+          <span class="unit-head kpi-unit">m</span>
+        </div>
+        <div class="kpi-sub font-mono-num">
+          Rated (<span id="kpiMarginPct">110%</span> Q): <strong id="kpiTDHRated" style="color:#0F172A;">0.00 m</strong>
+        </div>
+      </div>
+
+      <div class="kpi-card orange">
+        <div class="kpi-top">
+          <span class="kpi-label">Differential Pressure (ΔP)</span>
+          <span class="badge badge-orange">ASME B16.5</span>
+        </div>
+        <div class="kpi-val-row">
+          <span id="kpiDP" class="kpi-val font-mono-num">0.00</span>
+          <span class="unit-dp kpi-unit">bar</span>
+        </div>
+        <div class="kpi-sub font-mono-num">
+          Psuc: <strong id="kpiPsuc">0.00</strong> | Pdis: <strong id="kpiPdis">0.00</strong><br/>
+          Flange: <strong id="kpiFlange" style="color:#C2410C;">Class 150#</strong>
+        </div>
+      </div>
+
+      <div id="kpiNPSHCard" class="kpi-card emerald">
+        <div class="kpi-top">
+          <span class="kpi-label">NPSHa vs NPSHr</span>
+          <span id="kpiNPSHBadge" class="badge badge-pass">AMAN</span>
+        </div>
+        <div class="kpi-val-row">
+          <span id="kpiNPSHa" class="kpi-val font-mono-num">0.00</span>
+          <span class="unit-head kpi-unit">m</span>
+          <span class="font-mono-num" style="font-size:11.5px;color:#64748B;">(Req: <span id="kpiNPSHr">3.00</span>)</span>
+        </div>
+        <div class="kpi-sub font-mono-num">
+          Margin: <strong id="kpiNPSHMargin" style="color:#047857;">+0.00 m</strong> (HI 9.6.1)
+        </div>
+      </div>
+
+      <div class="kpi-card indigo">
+        <div class="kpi-top">
+          <span class="kpi-label">Shaft Power &amp; Motor</span>
+          <span class="badge badge-indigo">API 610 Tbl 11</span>
+        </div>
+        <div class="kpi-val-row">
+          <span id="kpiBrakePower" class="kpi-val font-mono-num">0.00</span>
+          <span class="unit-power kpi-unit">kW</span>
+        </div>
+        <div class="kpi-sub font-mono-num">
+          Motor Rec: <strong id="kpiMotorRec" style="color:#4338CA;">45 kW</strong> (Hyd: <span id="kpiHydPower">0.0</span>)
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3A: INPUT PANEL TOP ([0], [1]/[5], [3]) -->
+    <section class="input-grid-top">
+      <!-- [0] FLUIDA -->
+      <div id="card0" class="card" onfocusin="PetroHydroUI.highlightZone(0)">
+        <div class="card-hdr navy">
+          <span>[0] Fluida &amp; Kondisi Operasi</span>
+          <span class="sub-tag">Process Data</span>
+        </div>
+        <div class="card-body stack-14">
+          <div class="field">
+            <label for="fluidPreset">Preset Fluida Migas</label>
+            <select id="fluidPreset" onchange="PetroHydroUI.applyFluidPreset(this.value)">
+              <option value="light_crude">Light Crude Oil (API ~38°)</option>
+              <option value="medium_crude" selected>Medium Crude Oil (API ~28°)</option>
+              <option value="heavy_crude">Heavy Crude Oil (API ~18°)</option>
+              <option value="diesel">Diesel / Solar (HSD)</option>
+              <option value="condensate">Condensate (Light Hydrocarbon)</option>
+              <option value="naphtha">Naphtha</option>
+              <option value="produced_water">Produced Water (Saline)</option>
+              <option value="fresh_water">Fresh Water (20°C)</option>
+              <option value="meg50">MEG 50% (Monoethylene Glycol)</option>
+              <option value="custom">Custom Fluid</option>
+            </select>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="inFlow">Flow Rate (Q) <span class="unit-flow u">m³/h</span></label>
+              <input id="inFlow" class="font-mono-num" type="number" step="any" min="0.01" value="120" oninput="PetroHydroUI.calculate()" />
+            </div>
+            <div class="field">
+              <label for="inTemp">Temperatur (T) <span class="unit-temp u">°C</span></label>
+              <input id="inTemp" class="font-mono-num" type="number" step="any" value="40" oninput="PetroHydroUI.calculate()" />
+            </div>
+            <div class="field">
+              <label for="inRho">Densitas (ρ) <span class="unit-rho u">kg/m³</span></label>
+              <input id="inRho" class="font-mono-num" type="number" step="any" min="1" value="860" oninput="PetroHydroUI.markCustomFluid(); PetroHydroUI.calculate()" />
+            </div>
+            <div class="field">
+              <label for="inVisc">Viskositas (μ) <span class="u">cP</span></label>
+              <input id="inVisc" class="font-mono-num" type="number" step="any" min="0.01" value="12" oninput="PetroHydroUI.markCustomFluid(); PetroHydroUI.calculate()" />
+            </div>
+            <div class="field">
+              <label for="inPv">Vapor Press (Pv) <span class="unit-pabs u">bar(a)</span></label>
+              <input id="inPv" class="font-mono-num" type="number" step="any" min="0" value="0.25" oninput="PetroHydroUI.markCustomFluid(); PetroHydroUI.calculate()" />
+            </div>
+            <div class="field">
+              <label for="inPatm">Atm Press (Patm) <span class="unit-pabs u">bar(a)</span></label>
+              <input id="inPatm" class="font-mono-num" type="number" step="any" min="0.1" value="1.013" oninput="PetroHydroUI.calculate()" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- [1] & [5] BOUNDARIES -->
+      <div class="stack-14">
+        <div id="card1" class="card" onfocusin="PetroHydroUI.highlightZone(1)">
+          <div class="card-hdr navy">
+            <span>[1] Sumber / Suction Vessel</span>
+            <span class="sub-tag">Inlet Boundary</span>
+          </div>
+          <div class="card-body form-grid-2">
+            <div class="field">
+              <label for="inP1">Tekanan P1 <span class="unit-pgauge u">bar(g)</span></label>
+              <input id="inP1" class="font-mono-num" type="number" step="any" value="0.50" oninput="PetroHydroUI.calculate()" />
+            </div>
+            <div class="field">
+              <label for="inZ1">Elevasi Cairan Z1 <span class="unit-len u">m</span></label>
+              <input id="inZ1" class="font-mono-num" type="number" step="any" value="4.0" oninput="PetroHydroUI.calculate()" />
+            </div>
+          </div>
+        </div>
+
+        <div id="card5" class="card" onfocusin="PetroHydroUI.highlightZone(5)">
+          <div class="card-hdr navy">
+            <span>[5] Tujuan / Discharge Vessel</span>
+            <span class="sub-tag">Outlet &amp; High Point</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="inP2">Tekanan P2 <span class="unit-pgauge u">bar(g)</span></label>
+                <input id="inP2" class="font-mono-num" type="number" step="any" value="5.00" oninput="PetroHydroUI.calculate()" />
+              </div>
+              <div class="field">
+                <label for="inZ2">Elevasi Tujuan Z2 <span class="unit-len u">m</span></label>
+                <input id="inZ2" class="font-mono-num" type="number" step="any" value="18.0" oninput="PetroHydroUI.calculate()" />
+              </div>
+            </div>
+            <!-- Intermediate High Point (>1 km Pipeline) -->
+            <div class="highpoint-box">
+              <label class="toggle-label">
+                <input id="chkHighPoint" type="checkbox" onchange="PetroHydroUI.toggleHighPointUI()" />
+                Ada Puncak Bukit / High Point di Jalur (&gt; 1 km • ASME B31.4)
+              </label>
+              <div id="highPointFields" class="form-grid-2 hidden" style="margin-top:8px;">
+                <div class="field">
+                  <label for="inZhigh">Elevasi Puncak Z_high <span class="unit-len u">m</span></label>
+                  <input id="inZhigh" class="font-mono-num" type="number" step="any" value="48.0" oninput="PetroHydroUI.calculate()" />
+                </div>
+                <div class="field">
+                  <label for="inLhigh">Jarak ke Puncak L_high</label>
+                  <div class="input-with-unit">
+                    <input id="inLhigh" class="font-mono-num" type="number" step="any" min="0.01" value="2.8" oninput="PetroHydroUI.calculate()" />
+                    <select id="inLhighUnit" data-prev="km" onchange="PetroHydroUI.onPipeLengthUnitChange('inLhigh','inLhighUnit')">
+                      <option value="m">m</option>
+                      <option value="km" selected>km</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- [3] POMPA -->
+      <div id="card3" class="card" onfocusin="PetroHydroUI.highlightZone(3)">
+        <div class="card-hdr orange">
+          <span>[3] Parameter Pompa (API 610)</span>
+          <span class="sub-tag">Centrifugal</span>
+        </div>
+        <div class="card-body form-grid-2">
+          <div class="field">
+            <label for="inZp">Elevasi Pompa Zp <span class="unit-len u">m</span></label>
+            <input id="inZp" class="font-mono-num" type="number" step="any" value="0.0" oninput="PetroHydroUI.calculate()" />
+          </div>
+          <div class="field">
+            <label for="inNPSHr">NPSHr Pompa <span class="unit-head u">m</span></label>
+            <input id="inNPSHr" class="font-mono-num" type="number" step="any" min="0" value="3.0" oninput="PetroHydroUI.calculate()" />
+          </div>
+          <div class="field">
+            <label for="inEffP">Efisiensi Pompa (ηp) <span class="u">%</span></label>
+            <input id="inEffP" class="font-mono-num" type="number" step="any" min="1" max="100" value="75" oninput="PetroHydroUI.calculate()" />
+          </div>
+          <div class="field">
+            <label for="inEffM">Efisiensi Motor (ηm) <span class="u">%</span></label>
+            <input id="inEffM" class="font-mono-num" type="number" step="any" min="1" max="100" value="94" oninput="PetroHydroUI.calculate()" />
+          </div>
+          <div class="field">
+            <label for="inMargin">Flow Margin <span class="u">%</span></label>
+            <input id="inMargin" class="font-mono-num" type="number" step="any" min="0" max="50" value="10" oninput="PetroHydroUI.calculate()" />
+          </div>
+          <div class="field">
+            <label for="inCFactor">API 14E C-Factor</label>
+            <select id="inCFactor" class="font-mono-num" onchange="PetroHydroUI.calculate()">
+              <option value="100" selected>100 (Continuous)</option>
+              <option value="125">125 (Intermittent)</option>
+              <option value="150">150 (Corrosion Resistant)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3B: INPUT PANEL PIPES ([2] SUCTION & [4] DISCHARGE) -->
+    <section class="input-grid-pipes">
+      <!-- [2] SUCTION PIPING -->
+      <div id="card2" class="card" onfocusin="PetroHydroUI.highlightZone(2)">
+        <div class="card-hdr blue">
+          <span>[2] Sistem Pipa Suction</span>
+          <span class="sub-tag">ASME B36.10M • Crane TP-410</span>
+        </div>
+        <div class="card-body">
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="inLs">Panjang Ls</label>
+              <div class="input-with-unit">
+                <input id="inLs" class="font-mono-num" type="number" step="any" min="0.01" value="25" oninput="PetroHydroUI.calculate()" />
+                <select id="inLsUnit" data-prev="m" onchange="PetroHydroUI.onPipeLengthUnitChange('inLs','inLsUnit')">
+                  <option value="m" selected>m</option>
+                  <option value="km">km</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="inNpsS">NPS (Inch)</label>
+              <select id="inNpsS" class="font-mono-num" onchange="PetroHydroUI.updatePipeID('S'); PetroHydroUI.calculate()"></select>
+            </div>
+            <div class="field">
+              <label for="inSchS">Schedule</label>
+              <select id="inSchS" class="font-mono-num" onchange="PetroHydroUI.updatePipeID('S'); PetroHydroUI.calculate()">
+                <option value="10S">Sch 10S</option>
+                <option value="40" selected>Sch 40 / STD</option>
+                <option value="80">Sch 80 / XS</option>
+                <option value="160">Sch 160</option>
+                <option value="XXS">XXS</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-top:10px;">
+            <div class="field">
+              <label for="inIdS">Inner Dia (ID) <span class="unit-dia u">mm</span></label>
+              <input id="inIdS" class="font-mono-num" type="number" step="any" min="1" oninput="PetroHydroUI.calculate()" style="background:#F0F9FF;font-weight:700;" />
+            </div>
+            <div class="field">
+              <label for="inEpsS">Kekasaran (ε) <span class="unit-dia u">mm</span></label>
+              <input id="inEpsS" class="font-mono-num" type="number" step="any" min="0" value="0.045" oninput="PetroHydroUI.markCustomMaterial('S'); PetroHydroUI.calculate()" />
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:10px;">
+            <label for="inMatS">Material Pipa Suction</label>
+            <select id="inMatS" onchange="PetroHydroUI.applyMaterial('S', this.value)">
+              <option value="0.045" selected>Carbon Steel API 5L Baru (0.045 mm)</option>
+              <option value="0.15">Carbon Steel API 5L Korosi/Service (0.15 mm)</option>
+              <option value="0.015">Stainless Steel 316L / Duplex (0.015 mm)</option>
+              <option value="0.005">GRE / FRP Composite (0.005 mm)</option>
+              <option value="0.007">HDPE (0.007 mm)</option>
+              <option value="custom">Custom Roughness</option>
+            </select>
+          </div>
+
+          <div class="fittings-box">
+            <div class="fittings-hdr">
+              <span>Fittings &amp; Valves Suction (Crane TP-410)</span>
+              <span class="font-mono-num" style="color:#0369A1;">ΣK = <span id="lblKS">0.00</span></span>
+            </div>
+            <div class="form-grid-4">
+              <div class="field fit-cell"><label>90° Elb</label><input id="fitS_elb90" class="font-mono-num" type="number" min="0" value="2" oninput="PetroHydroUI.calculate()" /></div>
+              <div class="field fit-cell"><label>45° Elb</label><input id="fitS_elb45" class="font-mono-num" type="number" min="0" value="0" oninput="PetroHydroUI.calculate()" /></div>
+              <div class="field fit-cell"><label>Tee Thr</label><input id="fitS_teeT" class="font-mono-num" type="number" min="0" value="1" oninput="PetroHydroUI.calculate()" /></div>
+              <div class="field fit-cell"><label>Tee Br</label><input id="fitS_teeB" class="font-mono-num" type="number" min="0" value="0" oninput="PetroHydroUI.calculate()" /></div>
+              <div class="field fit-cell"><label>Gate Vlv</label><input id="fitS_gate" class="font-mono-num" type="number" min="0" value="1" oninput="PetroHydroUI.calculate()" /></div>
+              <div class="field fit-cell"><label>Ball Vlv</label><input id="fitS_ball" class="font-mono-num" type="number" min="0" value="0" oninput="PetroHydroUI.calculate()" /></div>
+              <div class="field fit-cell"><label>Strainer</label><input id="fitS_str" class="font-mono-num" type="number" min="0" value="1" oninput="PetroHydroUI.calculate()" /></div>
+              <div class="field fit-cell"><label>Entrance</label><input id="fitS_ent" class="font-mono-num" type="number" min="0" value="1" oninput="PetroHydroUI.calculate()" /></div>
+            </div>
+            <div class="field" style="margin-top:8px;">
+              <label for="inDPEqS">ΔP Equipment Suction Tambahan <span class="unit-dp u">bar</span></label>
+              <input id="inDPEqS" class="font-mono-num" type="number" step="any" min="0" value="0.00" oninput="PetroHydroUI.calculate()" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- [4] DISCHARGE PIPING -->
+      <div id="card4" class="card" onfocusin="PetroHydroUI.highlightZone(4)">
+        <div class="card-hdr blue">
+          <span>[4] Sistem Pipa Discharge (&gt; 1 km Support) &amp; Control Valve</span>
+          <span class="sub-tag">ASME B36.10M • B31.4 • API 14E</span>
+        </div>
+        <div class="card-body pipe-dis-cols">
+          <!-- Left: Pipe Geometry -->
+          <div class="stack-14">
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="inLd">Panjang Ld</label>
+                <div class="input-with-unit">
+                  <input id="inLd" class="font-mono-num" type="number" step="any" min="0.01" value="450" oninput="PetroHydroUI.calculate()" />
+                  <select id="inLdUnit" data-prev="m" onchange="PetroHydroUI.onPipeLengthUnitChange('inLd','inLdUnit')">
+                    <option value="m" selected>m</option>
+                    <option value="km">km</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="inNpsD">NPS (Inch)</label>
+                <select id="inNpsD" class="font-mono-num" onchange="PetroHydroUI.updatePipeID('D'); PetroHydroUI.calculate()"></select>
+              </div>
+              <div class="field">
+                <label for="inSchD">Schedule</label>
+                <select id="inSchD" class="font-mono-num" onchange="PetroHydroUI.updatePipeID('D'); PetroHydroUI.calculate()">
+                  <option value="10S">Sch 10S</option>
+                  <option value="40" selected>Sch 40 / STD</option>
+                  <option value="80">Sch 80 / XS</option>
+                  <option value="160">Sch 160</option>
+                  <option value="XXS">XXS</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="inIdD">Inner Dia (ID) <span class="unit-dia u">mm</span></label>
+                <input id="inIdD" class="font-mono-num" type="number" step="any" min="1" oninput="PetroHydroUI.calculate()" style="background:#F0F9FF;font-weight:700;" />
+              </div>
+              <div class="field">
+                <label for="inEpsD">Kekasaran (ε) <span class="unit-dia u">mm</span></label>
+                <input id="inEpsD" class="font-mono-num" type="number" step="any" min="0" value="0.045" oninput="PetroHydroUI.markCustomMaterial('D'); PetroHydroUI.calculate()" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="inMatD">Material Pipa Discharge</label>
+              <select id="inMatD" onchange="PetroHydroUI.applyMaterial('D', this.value)">
+                <option value="0.045" selected>Carbon Steel API 5L Baru (0.045 mm)</option>
+                <option value="0.15">Carbon Steel API 5L Korosi/Service (0.15 mm)</option>
+                <option value="0.015">Stainless Steel 316L / Duplex (0.015 mm)</option>
+                <option value="0.005">GRE / FRP Composite (0.005 mm)</option>
+                <option value="0.007">HDPE (0.007 mm)</option>
+                <option value="custom">Custom Roughness</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Right: Fittings & Control Valve -->
+          <div class="stack-14">
+            <div>
+              <div class="fittings-hdr">
+                <span>Fittings &amp; Valves Discharge</span>
+                <span class="font-mono-num" style="color:#0369A1;">ΣK = <span id="lblKD">0.00</span></span>
+              </div>
+              <div class="form-grid-4">
+                <div class="field fit-cell"><label>90° Elb</label><input id="fitD_elb90" class="font-mono-num" type="number" min="0" value="6" oninput="PetroHydroUI.calculate()" /></div>
+                <div class="field fit-cell"><label>45° Elb</label><input id="fitD_elb45" class="font-mono-num" type="number" min="0" value="2" oninput="PetroHydroUI.calculate()" /></div>
+                <div class="field fit-cell"><label>Tee Thr</label><input id="fitD_teeT" class="font-mono-num" type="number" min="0" value="1" oninput="PetroHydroUI.calculate()" /></div>
+                <div class="field fit-cell"><label>Tee Br</label><input id="fitD_teeB" class="font-mono-num" type="number" min="0" value="1" oninput="PetroHydroUI.calculate()" /></div>
+                <div class="field fit-cell"><label>Check V</label><input id="fitD_chk" class="font-mono-num" type="number" min="0" value="1" oninput="PetroHydroUI.calculate()" /></div>
+                <div class="field fit-cell"><label>Gate/Ball</label><input id="fitD_gate" class="font-mono-num" type="number" min="0" value="2" oninput="PetroHydroUI.calculate()" /></div>
+                <div class="field fit-cell"><label>Globe V</label><input id="fitD_globe" class="font-mono-num" type="number" min="0" value="0" oninput="PetroHydroUI.calculate()" /></div>
+                <div class="field fit-cell"><label>Exit</label><input id="fitD_exit" class="font-mono-num" type="number" min="0" value="1" oninput="PetroHydroUI.calculate()" /></div>
+              </div>
+            </div>
+
+            <div class="form-grid-2" style="padding-top:10px;border-top:1px solid #E2E8F0;">
+              <div class="field">
+                <label for="inDPCV">Control Valve ΔP <span class="unit-dp u">bar</span></label>
+                <input id="inDPCV" class="font-mono-num" type="number" step="any" min="0" value="0.80" oninput="PetroHydroUI.calculate()" />
+              </div>
+              <div class="field">
+                <label for="inDPEqD">Equipment / HX ΔP <span class="unit-dp u">bar</span></label>
+                <input id="inDPEqD" class="font-mono-num" type="number" step="any" min="0" value="0.30" oninput="PetroHydroUI.calculate()" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: ENGINEERING CHECKS & INTERACTIVE SYSTEM CURVE -->
+    <section class="analysis-grid">
+      <div class="card">
+        <div class="card-hdr navy">
+          <span>Engineering Checks &amp; Validasi Standar Migas</span>
+          <span class="sub-tag" style="color:#6EE7B7;">Auto-Audit</span>
+        </div>
+        <div id="checksContainer" class="checks-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr light">
+          <span>Kurva Sistem (Exact Colebrook) vs Kurva Pompa &amp; NPSHa</span>
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-line" style="background:#0284C7;"></span> System Head</span>
+            <span class="legend-item"><span class="legend-line" style="background:#EA580C;"></span> Est. Pump</span>
+            <span class="legend-item"><span class="legend-line" style="background:#059669;"></span> NPSHa</span>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="curveCanvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: DETAILED CALCULATION TABLES -->
+    <section class="card">
+      <div class="card-hdr navy">
+        <span>Rincian Kalkulasi Hidrolik (Hydraulic Calculation Sheet)</span>
+        <span class="sub-tag">Darcy-Weisbach • Colebrook-White • Crane TP-410 • ASME B16.5 / B31.4</span>
+      </div>
+      <div class="card-body tables-grid">
+        <div>
+          <h4 class="tbl-title"><span class="dot dot-blue"></span> Analisis Pipa Suction &amp; Discharge</h4>
+          <div class="table-scroll">
+            <table class="eng-table">
+              <thead>
+                <tr>
+                  <th>Parameter</th>
+                  <th style="text-align:right;">Suction Line</th>
+                  <th style="text-align:right;">Discharge Line</th>
+                  <th>Satuan</th>
+                </tr>
+              </thead>
+              <tbody id="tblPipeBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="tbl-title"><span class="dot dot-orange"></span> Ringkasan Head, Tekanan &amp; Daya Pompa</h4>
+          <div class="table-scroll">
+            <table class="eng-table">
+              <thead>
+                <tr>
+                  <th>Komponen</th>
+                  <th style="text-align:right;">Nilai</th>
+                  <th>Satuan</th>
+                  <th>Standar / Rumus</th>
+                </tr>
+              </thead>
+              <tbody id="tblPumpBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="app-footer no-print">
+    <div class="container footer-inner">
+      <span>PetroHydro v3.0 — Oil &amp; Gas Hydraulic Engineering Suite (Offline PWA + Online)</span>
+      <span class="font-mono-num" style="font-size:11px;">Basis: Darcy-Weisbach • Colebrook-White (&lt;1e-8) • API 610 • ASME B36.10M/B31.4/B16.5 • API RP 14E • Crane TP-410</span>
+    </div>
+  </footer>
+
+  <!-- ==================== QA SELF-TEST MODAL ==================== -->
+  <div id="qaModal" class="modal-backdrop hidden no-print">
+    <div class="modal-box">
+      <div class="card-hdr navy">
+        <span>QA Self-Test — Verifikasi Mesin Hidrolik, Pipa &gt;1 km &amp; Excel (.xlsx)</span>
+        <button onclick="PetroHydroUI.closeQAModal()" style="background:none;border:none;color:#CBD5E1;font-size:20px;cursor:pointer;line-height:1;">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0;color:#475569;font-size:12px;">Menjalankan 5 benchmark otomatis untuk memverifikasi akurasi Colebrook-White, aliran laminar, kavitasi, pipa jarak jauh 5 km (HGL &amp; ASME B16.5), serta integritas file Excel (.xlsx) dengan live formulas.</p>
+        <div id="qaResults" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-slate" onclick="PetroHydroUI.closeQAModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastMsg" class="toast hidden"></div>
+
+  <!-- SCRIPTS (100% LOCAL, ZERO EXTERNAL CDN) -->
+  <script src="./js/hydraulics.js"></script>
+  <script src="./js/excel-export.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

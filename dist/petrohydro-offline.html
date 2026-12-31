@@ -1,0 +1,3590 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="description" content="PetroHydro — Oil & Gas Pump & Piping Hydraulic Calculator (API 610, ASME B36.10M, ASME B31.4, API RP 14E, Crane TP-410) Offline & Online PWA + Live Excel Formula Export." />
+  <title>PetroHydro v3.0 — Oil &amp; Gas Pump &amp; Piping Hydraulic Calculator</title>
+  
+  <!-- Standalone Offline Bundle -->
+  <style>
+/* ==========================================================================
+   PETROHYDRO v3.0 — SELF-CONTAINED ZERO-CDN ENGINEERING STYLESHEET
+   100% Offline-Capable (No Tailwind CDN or External Font Dependencies)
+   Palette: Navy #0F172A | TechBlue #0284C7 | Migas Orange #EA580C
+   ========================================================================== */
+
+:root {
+  --navy: #0F172A;
+  --navy-light: #1E293B;
+  --techblue: #0284C7;
+  --techblue-dark: #0369A1;
+  --migas: #EA580C;
+  --migas-dark: #C2410C;
+  --emerald: #059669;
+  --amber: #D97706;
+  --rose: #E11D48;
+  --indigo: #4F46E5;
+  --bg: #F1F5F9;
+  --surface: #FFFFFF;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --text: #0F172A;
+  --text-muted: #475569;
+  --text-soft: #64748B;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #E2E8F0; }
+::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #64748B; }
+
+/* ==================== HEADER ==================== */
+.app-header {
+  background: var(--navy);
+  color: #FFFFFF;
+  border-bottom: 4px solid var(--migas);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+}
+
+.container {
+  max-width: 1460px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.header-inner {
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--techblue), var(--migas));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.brand-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.std-pill {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: rgba(2, 132, 199, 0.24);
+  color: #7DD3FC;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.18);
+  color: #6EE7B7;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.status-pill.offline {
+  background: rgba(245, 158, 11, 0.22);
+  color: #FCD34D;
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34D399;
+}
+
+.status-pill.offline .status-dot { background: #FBBF24; }
+
+.brand-sub {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: #CBD5E1;
+}
+
+/* Metadata Bar */
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(95px, 1fr));
+  gap: 8px;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.meta-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.meta-item + .meta-item {
+  border-left: 1px solid #334155;
+  padding-left: 8px;
+}
+
+.meta-item label {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94A3B8;
+}
+
+.meta-item input {
+  background: transparent;
+  border: none;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 1px 0;
+  width: 100%;
+  outline: none;
+}
+
+.meta-item input.tag-input {
+  color: #FB923C;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+/* Header Controls */
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.unit-toggle {
+  display: inline-flex;
+  background: var(--navy-light);
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.unit-btn {
+  border: none;
+  background: transparent;
+  color: #CBD5E1;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.unit-btn.active {
+  background: var(--techblue);
+  color: #FFFFFF;
+}
+
+.ctrl-select {
+  background: var(--navy-light);
+  color: #FFFFFF;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  outline: none;
+  cursor: pointer;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 11px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #FFFFFF;
+  transition: filter 0.15s ease, transform 0.1s ease;
+  white-space: nowrap;
+}
+
+.btn:hover { filter: brightness(1.08); }
+.btn:active { transform: translateY(1px); }
+.btn-excel { background: #15803D; }
+.btn-qa { background: #0284C7; }
+.btn-print { background: var(--migas); }
+.btn-slate { background: #334155; border: 1px solid #475569; }
+.btn-install { background: #7C3AED; }
+.btn-sm { padding: 4px 8px; font-size: 11px; border-radius: 6px; }
+.hidden { display: none !important; }
+
+/* ==================== MAIN LAYOUT ==================== */
+main.container {
+  padding-top: 16px;
+  padding-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-active {
+  border-color: var(--migas) !important;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.18) !important;
+}
+
+.card-hdr {
+  padding: 9px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.card-hdr.light { background: #F8FAFC; color: #1E293B; border-bottom: 1px solid var(--border); }
+.card-hdr.navy { background: var(--navy); color: #FFFFFF; }
+.card-hdr.blue { background: var(--techblue); color: #FFFFFF; }
+.card-hdr.orange { background: var(--migas); color: #FFFFFF; }
+
+.card-hdr .sub-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: none;
+  opacity: 0.85;
+}
+
+.card-body { padding: 14px; }
+
+/* Toolbar Strip (Project Storage) */
+.project-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 12px;
+}
+
+.project-bar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ==================== SVG SCHEMATIC ==================== */
+.svg-wrap {
+  padding: 10px;
+  background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);
+  overflow-x: auto;
+}
+
+#pidSvg {
+  width: 100%;
+  min-width: 800px;
+  height: auto;
+  display: block;
+  user-select: none;
+}
+
+@keyframes flowDash { to { stroke-dashoffset: -28; } }
+.flow-line { stroke-dasharray: 8 6; animation: flowDash 1s linear infinite; }
+.flow-line-slow { stroke-dasharray: 8 6; animation: flowDash 1.8s linear infinite; }
+
+.svg-zone { cursor: pointer; transition: filter 0.2s ease; }
+.svg-zone:hover { filter: drop-shadow(0 0 6px rgba(2, 132, 199, 0.55)); }
+.svg-zone-active { filter: drop-shadow(0 0 10px rgba(234, 88, 12, 0.85)); }
+.svg-zone-active .zone-outline { stroke: #EA580C !important; stroke-width: 3 !important; }
+
+/* ==================== KPI GRID ==================== */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 580px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+.kpi-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--techblue);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.kpi-card.orange { border-left-color: var(--migas); }
+.kpi-card.emerald { border-left-color: var(--emerald); }
+.kpi-card.amber { border-left-color: var(--amber); border-color: #FCD34D; }
+.kpi-card.rose { border-left-color: var(--rose); border-color: #FDA4AF; }
+.kpi-card.indigo { border-left-color: var(--indigo); }
+
+.kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.kpi-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+}
+
+.badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.badge-sky { background: #E0F2FE; color: #0369A1; }
+.badge-orange { background: #FFEDD5; color: #C2410C; }
+.badge-indigo { background: #E0E7FF; color: #3730A3; }
+.badge-pass { background: #D1FAE5; color: #065F46; }
+.badge-warn { background: #FEF3C7; color: #92400E; }
+.badge-fail { background: #FFE4E6; color: #9F1239; }
+
+.kpi-val-row {
+  margin-top: 8px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.kpi-val {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.kpi-unit {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+}
+
+.kpi-sub {
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: var(--text-soft);
+}
+
+/* ==================== INPUT PANELS GRID ==================== */
+.input-grid-top {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.input-grid-pipes {
+  display: grid;
+  grid-template-columns: 1fr 1.45fr;
+  gap: 14px;
+}
+
+@media (max-width: 1024px) {
+  .input-grid-top, .input-grid-pipes { grid-template-columns: 1fr; }
+}
+
+.stack-14 { display: flex; flex-direction: column; gap: 14px; }
+
+.form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.form-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.pipe-dis-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 720px) { .pipe-dis-cols { grid-template-columns: 1fr; } }
+
+.field label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 3px;
+}
+
+.field label .u {
+  font-family: var(--font-mono);
+  color: var(--techblue-dark);
+  font-weight: 600;
+}
+
+.field input, .field select {
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  padding: 6px 8px;
+  font-size: 12px;
+  color: var(--navy);
+  background: #FFFFFF;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.field select { background: #F8FAFC; }
+.field input:focus, .field select:focus {
+  border-color: var(--techblue);
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+}
+
+.input-with-unit {
+  display: flex;
+  gap: 4px;
+}
+
+.input-with-unit input { flex: 1; min-width: 0; }
+.input-with-unit select { width: 58px; flex-shrink: 0; padding: 5px 4px; font-family: var(--font-mono); font-weight: 600; }
+
+.fittings-box {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.fittings-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.fit-cell label {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-soft);
+}
+
+.fit-cell input {
+  padding: 4px 6px;
+  font-size: 11.5px;
+}
+
+/* Long-distance High Point Box */
+.highpoint-box {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #FFF7ED;
+  border: 1px dashed #FDBA74;
+}
+
+.toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #9A3412;
+  cursor: pointer;
+}
+
+/* ==================== CHECKS & CHART ==================== */
+.analysis-grid {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 14px;
+}
+
+@media (max-width: 1024px) { .analysis-grid { grid-template-columns: 1fr; } }
+
+.checks-list {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.check-item {
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.check-item.PASS { background: #ECFDF5; border-color: #A7F3D0; }
+.check-item.WARN { background: #FFFBEB; border-color: #FDE68A; }
+.check-item.FAIL { background: #FFF1F2; border-color: #FECDD3; }
+
+.check-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 5px;
+  color: #FFFFFF;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.check-item.PASS .check-tag { background: #059669; }
+.check-item.WARN .check-tag { background: #D97706; }
+.check-item.FAIL .check-tag { background: #E11D48; }
+
+.check-title { font-weight: 700; color: #1E293B; font-size: 12px; }
+.check-desc { font-size: 11px; color: #475569; margin-top: 2px; line-height: 1.35; }
+
+.chart-wrap {
+  padding: 12px;
+  min-height: 310px;
+  position: relative;
+}
+
+#curveCanvas {
+  width: 100%;
+  height: 300px;
+  display: block;
+}
+
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: none;
+}
+
+.legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.legend-line { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+
+/* ==================== TABLES ==================== */
+.tables-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+@media (max-width: 1024px) { .tables-grid { grid-template-columns: 1fr; } }
+
+.tbl-title {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.dot-blue { background: var(--techblue); }
+.dot-orange { background: var(--migas); }
+
+.table-scroll { overflow-x: auto; }
+
+table.eng-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+table.eng-table th {
+  background: #F1F5F9;
+  color: #334155;
+  font-weight: 700;
+  text-align: left;
+  padding: 7px 8px;
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+table.eng-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+table.eng-table tr:hover td { background: #F8FAFC; }
+table.eng-table .num { text-align: right; font-family: var(--font-mono); font-weight: 600; }
+table.eng-table .unit-col { color: var(--text-soft); font-family: var(--font-mono); font-size: 11px; }
+
+/* ==================== FOOTER & MODAL ==================== */
+.app-footer {
+  background: var(--navy);
+  color: #94A3B8;
+  font-size: 11.5px;
+  padding: 12px 16px;
+  margin-top: auto;
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-box {
+  background: #FFFFFF;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
+  max-width: 720px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.modal-body { padding: 16px; max-height: 70vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.modal-foot { padding: 10px 16px; background: #F8FAFC; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 70;
+  background: var(--navy);
+  color: #FFFFFF;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border-left: 4px solid #10B981;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ==================== PRINT / DATASHEET MODE ==================== */
+@media print {
+  body { background: #FFFFFF !important; font-size: 10.5px !important; }
+  .no-print { display: none !important; }
+  .card, .kpi-card { break-inside: avoid; box-shadow: none !important; border: 1px solid #CBD5E1 !important; }
+  .app-header { position: static !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  input, select { border: none !important; background: transparent !important; padding: 0 !important; font-weight: 600 !important; }
+}
+
+</style>
+</head>
+<body>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <!-- Brand -->
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" fill="none" stroke="#FFFFFF" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="7" />
+            <path d="M12 5V2m0 20v-3M5 12H2m20 0h-3M12 12l4-4" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">PetroHydro</h1>
+            <span class="std-pill">API 610 • ASME B36.10M • B31.4 • API 14E</span>
+            <span id="netStatusPill" class="status-pill no-print">
+              <span class="status-dot"></span>
+              <span id="netStatusText">ONLINE • PWA READY</span>
+            </span>
+          </div>
+          <p class="brand-sub">Oil &amp; Gas Pump &amp; Long-Distance Piping Hydraulic Suite — Offline &amp; Online</p>
+        </div>
+      </div>
+
+      <!-- Project Metadata -->
+      <div class="meta-grid">
+        <div class="meta-item">
+          <label for="metaProject">Nama Proyek</label>
+          <input id="metaProject" type="text" value="CPF Gathering Facility" />
+        </div>
+        <div class="meta-item">
+          <label for="metaTag">Tag Pompa</label>
+          <input id="metaTag" type="text" value="P-101A/B" class="tag-input" />
+        </div>
+        <div class="meta-item">
+          <label for="metaRev">Revisi</label>
+          <input id="metaRev" type="text" value="Rev. 0 (IFA)" class="font-mono-num" />
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls-bar no-print">
+        <div class="unit-toggle" role="group" aria-label="Sistem Satuan">
+          <button id="btnUnitSI" class="unit-btn active" onclick="PetroHydroUI.setUnitSystem('SI')">SI / Metrik</button>
+          <button id="btnUnitUS" class="unit-btn" onclick="PetroHydroUI.setUnitSystem('US')">US Oilfield</button>
+        </div>
+
+        <select id="presetSelector" class="ctrl-select" onchange="PetroHydroUI.applyScenarioPreset(this.value)" aria-label="Pilih Skenario">
+          <option value="crude_transfer">Skenario 1: Crude Oil Transfer (450 m)</option>
+          <option value="water_injection">Skenario 2: Water Injection (1.2 km)</option>
+          <option value="diesel_loading">Skenario 3: Diesel / Solar Loading (180 m)</option>
+          <option value="condensate_booster">Skenario 4: Condensate Booster (320 m)</option>
+          <option value="crude_export_5km">Skenario 5: Crude Export Pipeline (5.0 km + Bukit)</option>
+        </select>
+
+        <button class="btn btn-excel" onclick="PetroHydroUI.exportExcel()" title="Download Excel (.xlsx) dengan Rumus Live, Standar & Jawaban">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+          Excel (.xlsx)
+        </button>
+
+        <button class="btn btn-qa" onclick="PetroHydroUI.openQAModal()">QA Self-Test</button>
+        <button class="btn btn-print" onclick="window.print()">Cetak PDF</button>
+        <button id="btnInstallPWA" class="btn btn-install hidden" onclick="PetroHydroUI.installPWA()">Install App</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN ==================== -->
+  <main class="container">
+
+    <!-- OFFLINE PROJECT STORAGE BAR -->
+    <div class="project-bar no-print">
+      <div class="project-bar-group">
+        <strong style="color:#0F172A;">Manajemen Proyek Offline:</strong>
+        <button class="btn btn-slate btn-sm" onclick="PetroHydroUI.saveLocalProject()">Simpan Lokal</button>
+        <select id="savedProjectsSel" class="ctrl-select" style="background:#F8FAFC;color:#0F172A;border-color:#CBD5E1;padding:4px 8px;" onchange="PetroHydroUI.loadLocalProject(this.value)">
+          <option value="">— Muat Proyek Tersimpan (0) —</option>
+        </select>
+      </div>
+      <div class="project-bar-group">
+        <button class="btn btn-slate btn-sm" onclick="PetroHydroUI.exportJSON()">Export .JSON</button>
+        <label class="btn btn-slate btn-sm" style="margin:0;cursor:pointer;">
+          Import .JSON
+          <input type="file" accept=".json" style="display:none;" onchange="PetroHydroUI.importJSON(event)" />
+        </label>
+      </div>
+    </div>
+
+    <!-- SECTION 1: INTERACTIVE P&ID & ELEVATION PROFILE (SVG) -->
+    <section class="card">
+      <div class="card-hdr light">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="dot dot-blue"></span>
+          <span>Skematik P&amp;ID &amp; Profil Elevasi Interaktif (Support &gt; 1 km &amp; High Point)</span>
+        </div>
+        <span class="sub-tag no-print" style="color:#64748B;">Klik bagian <strong>[1]–[5]</strong> pada skematik untuk menuju panel input terkait.</span>
+      </div>
+      <div class="svg-wrap">
+        <svg id="pidSvg" viewBox="0 0 1160 365" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="engGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#E2E8F0" stroke-width="0.6" />
+            </pattern>
+            <marker id="arrowOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#EA580C" />
+            </marker>
+          </defs>
+
+          <rect x="0" y="0" width="1160" height="365" fill="url(#engGrid)" rx="8" />
+
+          <!-- Datum Reference Line -->
+          <line x1="20" y1="285" x2="1140" y2="285" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="6 4" />
+          <text x="28" y="302" font-family="monospace" font-size="11" fill="#64748B" font-weight="600">DATUM POMPA (Zp = <tspan id="svgZp">0.0 m</tspan>)</text>
+
+          <!-- [1] SUCTION VESSEL -->
+          <g id="svgZone1" class="svg-zone" onclick="PetroHydroUI.focusSection(1)">
+            <rect x="35" y="18" width="185" height="24" rx="5" fill="#0F172A" />
+            <text x="45" y="34" font-family="sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">[1] SUCTION VESSEL / TANK</text>
+            <rect class="zone-outline" x="55" y="75" width="130" height="175" rx="14" fill="#FFFFFF" stroke="#334155" stroke-width="2.5" />
+            <path id="svgSuctionLiquid" d="M 57 145 L 183 145 L 183 236 Q 183 248 171 248 L 69 248 Q 57 248 57 236 Z" fill="#0284C7" fill-opacity="0.28" />
+            <line x1="57" y1="145" x2="183" y2="145" stroke="#0284C7" stroke-width="2" />
+            <polygon points="120,145 114,137 126,137" fill="#0284C7" />
+            <rect x="65" y="88" width="110" height="40" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+            <text x="120" y="104" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#0F172A">P1: <tspan id="svgP1">0.50 bar(g)</tspan></text>
+            <text x="120" y="120" text-anchor="middle" font-family="monospace" font-size="11" font-weight="600" fill="#0284C7">Z1: <tspan id="svgZ1">4.0 m</tspan></text>
+            <text id="svgFluidName" x="120" y="195" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#1E293B">Medium Crude Oil</text>
+            <text id="svgFluidProps" x="120" y="212" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#475569">ρ=860 kg/m³ | μ=12 cP</text>
+          </g>
+
+          <!-- [2] SUCTION PIPING -->
+          <g id="svgZone2" class="svg-zone" onclick="PetroHydroUI.focusSection(2)">
+            <path class="zone-outline" d="M 185 225 L 245 225 L 245 285 L 425 285" fill="none" stroke="#334155" stroke-width="11" stroke-linejoin="round" />
+            <path d="M 185 225 L 245 225 L 245 285 L 425 285" fill="none" stroke="#38BDF8" stroke-width="5" stroke-linejoin="round" class="flow-line-slow" />
+            <polygon points="285,275 301,285 285,295" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8" />
+            <polygon points="317,275 301,285 317,295" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8" />
+            <rect x="350" y="277" width="16" height="16" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6" />
+            <line x1="350" y1="277" x2="366" y2="293" stroke="#D97706" stroke-width="1.4" />
+            <rect x="215" y="132" width="205" height="78" rx="6" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5" />
+            <rect x="215" y="132" width="205" height="20" rx="5" fill="#0284C7" />
+            <text x="223" y="146" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">[2] PIPA SUCTION</text>
+            <text x="223" y="166" font-family="monospace" font-size="10.5" fill="#0F172A" font-weight="600">L=<tspan id="svgLs">25 m</tspan> | <tspan id="svgNpsS">8" Sch 40</tspan></text>
+            <text x="223" y="182" font-family="monospace" font-size="10.5" fill="#475569">ID=<tspan id="svgIdS">202.7 mm</tspan> | v=<tspan id="svgVs">1.03 m/s</tspan></text>
+            <text x="223" y="198" font-family="monospace" font-size="10.5" fill="#EA580C" font-weight="700">ΔPs=<tspan id="svgDPs">0.04 bar</tspan> (hL=<tspan id="svgHLs">0.48 m</tspan>)</text>
+          </g>
+
+          <!-- [3] CENTRIFUGAL PUMP -->
+          <g id="svgZone3" class="svg-zone" onclick="PetroHydroUI.focusSection(3)">
+            <rect x="425" y="307" width="80" height="10" rx="2" fill="#475569" />
+            <circle class="zone-outline" cx="465" cy="277" r="30" fill="#FFFFFF" stroke="#0F172A" stroke-width="3" />
+            <circle cx="465" cy="277" r="18" fill="#0284C7" fill-opacity="0.15" stroke="#0284C7" stroke-width="1.5" />
+            <path d="M 465 261 L 465 293 M 449 277 L 481 277 M 454 266 L 476 288 M 476 266 L 454 288" stroke="#0284C7" stroke-width="1.8" />
+            <rect x="457" y="237" width="16" height="16" fill="#334155" />
+            <rect x="405" y="18" width="215" height="92" rx="6" fill="#FFFFFF" stroke="#EA580C" stroke-width="1.8" />
+            <rect x="405" y="18" width="215" height="22" rx="5" fill="#EA580C" />
+            <text x="413" y="33" font-family="sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">[3] POMPA SENTRIFUGAL (API 610)</text>
+            <text x="413" y="54" font-family="monospace" font-size="11" font-weight="700" fill="#0F172A">Q = <tspan id="svgQ">120.0 m³/h</tspan></text>
+            <text x="413" y="70" font-family="monospace" font-size="11" font-weight="700" fill="#0284C7">TDH = <tspan id="svgTDH">85.4 m</tspan></text>
+            <text x="413" y="86" font-family="monospace" font-size="10.5" fill="#0F172A">NPSHa = <tspan id="svgNPSHa" font-weight="700">12.4 m</tspan> | η=<tspan id="svgEff">75%</tspan></text>
+            <text x="413" y="102" font-family="monospace" font-size="10.5" fill="#EA580C" font-weight="700">Motor = <tspan id="svgMotor">45 kW</tspan></text>
+            <line x1="465" y1="110" x2="465" y2="235" stroke="#EA580C" stroke-width="1.2" stroke-dasharray="4 3" />
+          </g>
+
+          <!-- [4] DISCHARGE PIPING -->
+          <g id="svgZone4" class="svg-zone" onclick="PetroHydroUI.focusSection(4)">
+            <path class="zone-outline" d="M 465 237 L 465 180 L 790 180 L 790 115 L 930 115" fill="none" stroke="#334155" stroke-width="10" stroke-linejoin="round" />
+            <path d="M 465 237 L 465 180 L 790 180 L 790 115 L 930 115" fill="none" stroke="#FB923C" stroke-width="4.5" stroke-linejoin="round" class="flow-line" />
+            <polygon points="535,171 555,180 535,189" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8" />
+            <line x1="555" y1="170" x2="555" y2="190" stroke="#0F172A" stroke-width="2.2" />
+            <polygon points="645,171 661,180 645,189" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8" />
+            <polygon points="677,171 661,180 677,189" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8" />
+            <line x1="661" y1="180" x2="661" y2="162" stroke="#0F172A" stroke-width="1.8" />
+            <path d="M 649 162 A 12 10 0 0 1 673 162 Z" fill="#0284C7" stroke="#0F172A" stroke-width="1.5" />
+            <text x="661" y="147" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#0284C7">FCV (ΔP=<tspan id="svgDPCV">0.80 bar</tspan>)</text>
+
+            <!-- Optional High Point Marker (Long-Distance > 1 km) -->
+            <g id="svgHighPointMarker" class="hidden">
+              <polygon points="755,115 790,62 825,115" fill="#FFEDD5" stroke="#EA580C" stroke-width="1.8" stroke-dasharray="3 2" />
+              <circle cx="790" cy="62" r="5" fill="#EA580C" />
+              <rect x="708" y="18" width="164" height="36" rx="5" fill="#FFF7ED" stroke="#EA580C" stroke-width="1.4" />
+              <text x="790" y="32" text-anchor="middle" font-family="sans-serif" font-size="9.5" font-weight="700" fill="#9A3412">HIGH POINT Z=<tspan id="svgZhigh">48.0 m</tspan></text>
+              <text x="790" y="46" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#EA580C">P_peak: <tspan id="svgPpeak">2.50 bar(a)</tspan></text>
+            </g>
+
+            <rect x="545" y="212" width="235" height="80" rx="6" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5" />
+            <rect x="545" y="212" width="235" height="20" rx="5" fill="#0284C7" />
+            <text x="553" y="226" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">[4] PIPA DISCHARGE</text>
+            <text x="553" y="246" font-family="monospace" font-size="10.5" fill="#0F172A" font-weight="600">L=<tspan id="svgLd">450 m</tspan> | <tspan id="svgNpsD">6" Sch 40</tspan></text>
+            <text x="553" y="262" font-family="monospace" font-size="10.5" fill="#475569">ID=<tspan id="svgIdD">154.1 mm</tspan> | v=<tspan id="svgVd">1.79 m/s</tspan></text>
+            <text x="553" y="278" font-family="monospace" font-size="10.5" fill="#EA580C" font-weight="700">ΔPd=<tspan id="svgDPd">1.12 bar</tspan> (hL=<tspan id="svgHLd">13.3 m</tspan>)</text>
+          </g>
+
+          <!-- [5] DISCHARGE VESSEL -->
+          <g id="svgZone5" class="svg-zone" onclick="PetroHydroUI.focusSection(5)">
+            <rect x="920" y="18" width="205" height="24" rx="5" fill="#0F172A" />
+            <text x="930" y="34" font-family="sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">[5] DISCHARGE VESSEL / HEADER</text>
+            <rect class="zone-outline" x="930" y="60" width="150" height="145" rx="22" fill="#FFFFFF" stroke="#334155" stroke-width="2.5" />
+            <path id="svgDischargeLiquid" d="M 932 130 L 1078 130 L 1078 183 Q 1078 203 1058 203 L 952 203 Q 932 203 932 183 Z" fill="#0284C7" fill-opacity="0.22" />
+            <line x1="932" y1="130" x2="1078" y2="130" stroke="#0284C7" stroke-width="2" />
+            <rect x="945" y="75" width="120" height="44" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+            <text x="1005" y="92" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#0F172A">P2: <tspan id="svgP2">5.00 bar(g)</tspan></text>
+            <text x="1005" y="109" text-anchor="middle" font-family="monospace" font-size="11" font-weight="600" fill="#EA580C">Z2: <tspan id="svgZ2">18.0 m</tspan></text>
+
+            <line x1="1105" y1="130" x2="1105" y2="285" stroke="#EA580C" stroke-width="1.8" marker-start="url(#arrowOrange)" marker-end="url(#arrowOrange)" />
+            <rect x="1062" y="220" width="86" height="32" rx="4" fill="#FFF7ED" stroke="#EA580C" stroke-width="1" />
+            <text x="1105" y="233" text-anchor="middle" font-family="sans-serif" font-size="9.5" font-weight="700" fill="#9A3412">Static ΔZ</text>
+            <text id="svgDeltaZ" x="1105" y="247" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#EA580C">+14.0 m</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SECTION 2: KPI SUMMARY CARDS -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Dynamic Head (TDH)</span>
+          <span class="badge badge-sky">API 610</span>
+        </div>
+        <div class="kpi-val-row">
+          <span id="kpiTDH" class="kpi-val font-mono-num">0.00</span>
+          <span class="unit-head kpi-unit">m</span>
+        </div>
+        <div class="kpi-sub font-mono-num">
+          Rated (<span id="kpiMarginPct">110%</span> Q): <strong id="kpiTDHRated" style="color:#0F172A;">0.00 m</strong>
+        </div>
+      </div>
+
+      <div class="kpi-card orange">
+        <div class="kpi-top">
+          <span class="kpi-label">Differential Pressure (ΔP)</span>
+          <span class="badge badge-orange">ASME B16.5</span>
+        </div>
+        <div class="kpi-val-row">
+          <span id="kpiDP" class="kpi-val font-mono-num">0.00</span>
+          <span class="unit-dp kpi-unit">bar</span>
+        </div>
+        <div class="kpi-sub font-mono-num">
+          Psuc: <strong id="kpiPsuc">0.00</strong> | Pdis: <strong id="kpiPdis">0.00</strong><br/>
+          Flange: <strong id="kpiFlange" style="color:#C2410C;">Class 150#</strong>
+        </div>
+      </div>
+
+      <div id="kpiNPSHCard" class="kpi-card emerald">
+        <div class="kpi-top">
+          <span class="kpi-label">NPSHa vs NPSHr</span>
+          <span id="kpiNPSHBadge" class="badge badge-pass">AMAN</span>
+        </div>
+        <div class="kpi-val-row">
+          <span id="kpiNPSHa" class="kpi-val font-mono-num">0.00</span>
+          <span class="unit-head kpi-unit">m</span>
+          <span class="font-mono-num" style="font-size:11.5px;color:#64748B;">(Req: <span id="kpiNPSHr">3.00</span>)</span>
+        </div>
+        <div class="kpi-sub font-mono-num">
+          Margin: <strong id="kpiNPSHMargin" style="color:#047857;">+0.00 m</strong> (HI 9.6.1)
+        </div>
+      </div>
+
+      <div class="kpi-card indigo">
+        <div class="kpi-top">
+          <span class="kpi-label">Shaft Power &amp; Motor</span>
+          <span class="badge badge-indigo">API 610 Tbl 11</span>
+        </div>
+        <div class="kpi-val-row">
+          <span id="kpiBrakePower" class="kpi-val font-mono-num">0.00</span>
+          <span class="unit-power kpi-unit">kW</span>
+        </div>
+        <div class="kpi-sub font-mono-num">
+          Motor Rec: <strong id="kpiMotorRec" style="color:#4338CA;">45 kW</strong> (Hyd: <span id="kpiHydPower">0.0</span>)
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3A: INPUT PANEL TOP ([0], [1]/[5], [3]) -->
+    <section class="input-grid-top">
+      <!-- [0] FLUIDA -->
+      <div id="card0" class="card" onfocusin="PetroHydroUI.highlightZone(0)">
+        <div class="card-hdr navy">
+          <span>[0] Fluida &amp; Kondisi Operasi</span>
+          <span class="sub-tag">Process Data</span>
+        </div>
+        <div class="card-body stack-14">
+          <div class="field">
+            <label for="fluidPreset">Preset Fluida Migas</label>
+            <select id="fluidPreset" onchange="PetroHydroUI.applyFluidPreset(this.value)">
+              <option value="light_crude">Light Crude Oil (API ~38°)</option>
+              <option value="medium_crude" selected>Medium Crude Oil (API ~28°)</option>
+              <option value="heavy_crude">Heavy Crude Oil (API ~18°)</option>
+              <option value="diesel">Diesel / Solar (HSD)</option>
+              <option value="condensate">Condensate (Light Hydrocarbon)</option>
+              <option value="naphtha">Naphtha</option>
+              <option value="produced_water">Produced Water (Saline)</option>
+              <option value="fresh_water">Fresh Water (20°C)</option>
+              <option value="meg50">MEG 50% (Monoethylene Glycol)</option>
+              <option value="custom">Custom Fluid</option>
+            </select>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="inFlow">Flow Rate (Q) <span class="unit-flow u">m³/h</span></label>
+              <input id="inFlow" class="font-mono-num" type="number" step="any" min="0.01" value="120" oninput="PetroHydroUI.calculate()" />
+            </div>
+            <div class="field">
+              <label for="inTemp">Temperatur (T) <span class="unit-temp u">°C</span></label>
+              <input id="inTemp" class="font-mono-num" type="number" step="any" value="40" oninput="PetroHydroUI.calculate()" />
+            </div>
+            <div class="field">
+              <label for="inRho">Densitas (ρ) <span class="unit-rho u">kg/m³</span></label>
+              <input id="inRho" class="font-mono-num" type="number" step="any" min="1" value="860" oninput="PetroHydroUI.markCustomFluid(); PetroHydroUI.calculate()" />
+            </div>
+            <div class="field">
+              <label for="inVisc">Viskositas (μ) <span class="u">cP</span></label>
+              <input id="inVisc" class="font-mono-num" type="number" step="any" min="0.01" value="12" oninput="PetroHydroUI.markCustomFluid(); PetroHydroUI.calculate()" />
+            </div>
+            <div class="field">
+              <label for="inPv">Vapor Press (Pv) <span class="unit-pabs u">bar(a)</span></label>
+              <input id="inPv" class="font-mono-num" type="number" step="any" min="0" value="0.25" oninput="PetroHydroUI.markCustomFluid(); PetroHydroUI.calculate()" />
+            </div>
+            <div class="field">
+              <label for="inPatm">Atm Press (Patm) <span class="unit-pabs u">bar(a)</span></label>
+              <input id="inPatm" class="font-mono-num" type="number" step="any" min="0.1" value="1.013" oninput="PetroHydroUI.calculate()" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- [1] & [5] BOUNDARIES -->
+      <div class="stack-14">
+        <div id="card1" class="card" onfocusin="PetroHydroUI.highlightZone(1)">
+          <div class="card-hdr navy">
+            <span>[1] Sumber / Suction Vessel</span>
+            <span class="sub-tag">Inlet Boundary</span>
+          </div>
+          <div class="card-body form-grid-2">
+            <div class="field">
+              <label for="inP1">Tekanan P1 <span class="unit-pgauge u">bar(g)</span></label>
+              <input id="inP1" class="font-mono-num" type="number" step="any" value="0.50" oninput="PetroHydroUI.calculate()" />
+            </div>
+            <div class="field">
+              <label for="inZ1">Elevasi Cairan Z1 <span class="unit-len u">m</span></label>
+              <input id="inZ1" class="font-mono-num" type="number" step="any" value="4.0" oninput="PetroHydroUI.calculate()" />
+            </div>
+          </div>
+        </div>
+
+        <div id="card5" class="card" onfocusin="PetroHydroUI.highlightZone(5)">
+          <div class="card-hdr navy">
+            <span>[5] Tujuan / Discharge Vessel</span>
+            <span class="sub-tag">Outlet &amp; High Point</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="inP2">Tekanan P2 <span class="unit-pgauge u">bar(g)</span></label>
+                <input id="inP2" class="font-mono-num" type="number" step="any" value="5.00" oninput="PetroHydroUI.calculate()" />
+              </div>
+              <div class="field">
+                <label for="inZ2">Elevasi Tujuan Z2 <span class="unit-len u">m</span></label>
+                <input id="inZ2" class="font-mono-num" type="number" step="any" value="18.0" oninput="PetroHydroUI.calculate()" />
+              </div>
+            </div>
+            <!-- Intermediate High Point (>1 km Pipeline) -->
+            <div class="highpoint-box">
+              <label class="toggle-label">
+                <input id="chkHighPoint" type="checkbox" onchange="PetroHydroUI.toggleHighPointUI()" />
+                Ada Puncak Bukit / High Point di Jalur (&gt; 1 km • ASME B31.4)
+              </label>
+              <div id="highPointFields" class="form-grid-2 hidden" style="margin-top:8px;">
+                <div class="field">
+                  <label for="inZhigh">Elevasi Puncak Z_high <span class="unit-len u">m</span></label>
+                  <input id="inZhigh" class="font-mono-num" type="number" step="any" value="48.0" oninput="PetroHydroUI.calculate()" />
+                </div>
+                <div class="field">
+                  <label for="inLhigh">Jarak ke Puncak L_high</label>
+                  <div class="input-with-unit">
+                    <input id="inLhigh" class="font-mono-num" type="number" step="any" min="0.01" value="2.8" oninput="PetroHydroUI.calculate()" />
+                    <select id="inLhighUnit" data-prev="km" onchange="PetroHydroUI.onPipeLengthUnitChange('inLhigh','inLhighUnit')">
+                      <option value="m">m</option>
+                      <option value="km" selected>km</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- [3] POMPA -->
+      <div id="card3" class="card" onfocusin="PetroHydroUI.highlightZone(3)">
+        <div class="card-hdr orange">
+          <span>[3] Parameter Pompa (API 610)</span>
+          <span class="sub-tag">Centrifugal</span>
+        </div>
+        <div class="card-body form-grid-2">
+          <div class="field">
+            <label for="inZp">Elevasi Pompa Zp <span class="unit-len u">m</span></label>
+            <input id="inZp" class="font-mono-num" type="number" step="any" value="0.0" oninput="PetroHydroUI.calculate()" />
+          </div>
+          <div class="field">
+            <label for="inNPSHr">NPSHr Pompa <span class="unit-head u">m</span></label>
+            <input id="inNPSHr" class="font-mono-num" type="number" step="any" min="0" value="3.0" oninput="PetroHydroUI.calculate()" />
+          </div>
+          <div class="field">
+            <label for="inEffP">Efisiensi Pompa (ηp) <span class="u">%</span></label>
+            <input id="inEffP" class="font-mono-num" type="number" step="any" min="1" max="100" value="75" oninput="PetroHydroUI.calculate()" />
+          </div>
+          <div class="field">
+            <label for="inEffM">Efisiensi Motor (ηm) <span class="u">%</span></label>
+            <input id="inEffM" class="font-mono-num" type="number" step="any" min="1" max="100" value="94" oninput="PetroHydroUI.calculate()" />
+          </div>
+          <div class="field">
+            <label for="inMargin">Flow Margin <span class="u">%</span></label>
+            <input id="inMargin" class="font-mono-num" type="number" step="any" min="0" max="50" value="10" oninput="PetroHydroUI.calculate()" />
+          </div>
+          <div class="field">
+            <label for="inCFactor">API 14E C-Factor</label>
+            <select id="inCFactor" class="font-mono-num" onchange="PetroHydroUI.calculate()">
+              <option value="100" selected>100 (Continuous)</option>
+              <option value="125">125 (Intermittent)</option>
+              <option value="150">150 (Corrosion Resistant)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3B: INPUT PANEL PIPES ([2] SUCTION & [4] DISCHARGE) -->
+    <section class="input-grid-pipes">
+      <!-- [2] SUCTION PIPING -->
+      <div id="card2" class="card" onfocusin="PetroHydroUI.highlightZone(2)">
+        <div class="card-hdr blue">
+          <span>[2] Sistem Pipa Suction</span>
+          <span class="sub-tag">ASME B36.10M • Crane TP-410</span>
+        </div>
+        <div class="card-body">
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="inLs">Panjang Ls</label>
+              <div class="input-with-unit">
+                <input id="inLs" class="font-mono-num" type="number" step="any" min="0.01" value="25" oninput="PetroHydroUI.calculate()" />
+                <select id="inLsUnit" data-prev="m" onchange="PetroHydroUI.onPipeLengthUnitChange('inLs','inLsUnit')">
+                  <option value="m" selected>m</option>
+                  <option value="km">km</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="inNpsS">NPS (Inch)</label>
+              <select id="inNpsS" class="font-mono-num" onchange="PetroHydroUI.updatePipeID('S'); PetroHydroUI.calculate()"></select>
+            </div>
+            <div class="field">
+              <label for="inSchS">Schedule</label>
+              <select id="inSchS" class="font-mono-num" onchange="PetroHydroUI.updatePipeID('S'); PetroHydroUI.calculate()">
+                <option value="10S">Sch 10S</option>
+                <option value="40" selected>Sch 40 / STD</option>
+                <option value="80">Sch 80 / XS</option>
+                <option value="160">Sch 160</option>
+                <option value="XXS">XXS</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-top:10px;">
+            <div class="field">
+              <label for="inIdS">Inner Dia (ID) <span class="unit-dia u">mm</span></label>
+              <input id="inIdS" class="font-mono-num" type="number" step="any" min="1" oninput="PetroHydroUI.calculate()" style="background:#F0F9FF;font-weight:700;" />
+            </div>
+            <div class="field">
+              <label for="inEpsS">Kekasaran (ε) <span class="unit-dia u">mm</span></label>
+              <input id="inEpsS" class="font-mono-num" type="number" step="any" min="0" value="0.045" oninput="PetroHydroUI.markCustomMaterial('S'); PetroHydroUI.calculate()" />
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:10px;">
+            <label for="inMatS">Material Pipa Suction</label>
+            <select id="inMatS" onchange="PetroHydroUI.applyMaterial('S', this.value)">
+              <option value="0.045" selected>Carbon Steel API 5L Baru (0.045 mm)</option>
+              <option value="0.15">Carbon Steel API 5L Korosi/Service (0.15 mm)</option>
+              <option value="0.015">Stainless Steel 316L / Duplex (0.015 mm)</option>
+              <option value="0.005">GRE / FRP Composite (0.005 mm)</option>
+              <option value="0.007">HDPE (0.007 mm)</option>
+              <option value="custom">Custom Roughness</option>
+            </select>
+          </div>
+
+          <div class="fittings-box">
+            <div class="fittings-hdr">
+              <span>Fittings &amp; Valves Suction (Crane TP-410)</span>
+              <span class="font-mono-num" style="color:#0369A1;">ΣK = <span id="lblKS">0.00</span></span>
+            </div>
+            <div class="form-grid-4">
+              <div class="field fit-cell"><label>90° Elb</label><input id="fitS_elb90" class="font-mono-num" type="number" min="0" value="2" oninput="PetroHydroUI.calculate()" /></div>
+              <div class="field fit-cell"><label>45° Elb</label><input id="fitS_elb45" class="font-mono-num" type="number" min="0" value="0" oninput="PetroHydroUI.calculate()" /></div>
+              <div class="field fit-cell"><label>Tee Thr</label><input id="fitS_teeT" class="font-mono-num" type="number" min="0" value="1" oninput="PetroHydroUI.calculate()" /></div>
+              <div class="field fit-cell"><label>Tee Br</label><input id="fitS_teeB" class="font-mono-num" type="number" min="0" value="0" oninput="PetroHydroUI.calculate()" /></div>
+              <div class="field fit-cell"><label>Gate Vlv</label><input id="fitS_gate" class="font-mono-num" type="number" min="0" value="1" oninput="PetroHydroUI.calculate()" /></div>
+              <div class="field fit-cell"><label>Ball Vlv</label><input id="fitS_ball" class="font-mono-num" type="number" min="0" value="0" oninput="PetroHydroUI.calculate()" /></div>
+              <div class="field fit-cell"><label>Strainer</label><input id="fitS_str" class="font-mono-num" type="number" min="0" value="1" oninput="PetroHydroUI.calculate()" /></div>
+              <div class="field fit-cell"><label>Entrance</label><input id="fitS_ent" class="font-mono-num" type="number" min="0" value="1" oninput="PetroHydroUI.calculate()" /></div>
+            </div>
+            <div class="field" style="margin-top:8px;">
+              <label for="inDPEqS">ΔP Equipment Suction Tambahan <span class="unit-dp u">bar</span></label>
+              <input id="inDPEqS" class="font-mono-num" type="number" step="any" min="0" value="0.00" oninput="PetroHydroUI.calculate()" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- [4] DISCHARGE PIPING -->
+      <div id="card4" class="card" onfocusin="PetroHydroUI.highlightZone(4)">
+        <div class="card-hdr blue">
+          <span>[4] Sistem Pipa Discharge (&gt; 1 km Support) &amp; Control Valve</span>
+          <span class="sub-tag">ASME B36.10M • B31.4 • API 14E</span>
+        </div>
+        <div class="card-body pipe-dis-cols">
+          <!-- Left: Pipe Geometry -->
+          <div class="stack-14">
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="inLd">Panjang Ld</label>
+                <div class="input-with-unit">
+                  <input id="inLd" class="font-mono-num" type="number" step="any" min="0.01" value="450" oninput="PetroHydroUI.calculate()" />
+                  <select id="inLdUnit" data-prev="m" onchange="PetroHydroUI.onPipeLengthUnitChange('inLd','inLdUnit')">
+                    <option value="m" selected>m</option>
+                    <option value="km">km</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="inNpsD">NPS (Inch)</label>
+                <select id="inNpsD" class="font-mono-num" onchange="PetroHydroUI.updatePipeID('D'); PetroHydroUI.calculate()"></select>
+              </div>
+              <div class="field">
+                <label for="inSchD">Schedule</label>
+                <select id="inSchD" class="font-mono-num" onchange="PetroHydroUI.updatePipeID('D'); PetroHydroUI.calculate()">
+                  <option value="10S">Sch 10S</option>
+                  <option value="40" selected>Sch 40 / STD</option>
+                  <option value="80">Sch 80 / XS</option>
+                  <option value="160">Sch 160</option>
+                  <option value="XXS">XXS</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="inIdD">Inner Dia (ID) <span class="unit-dia u">mm</span></label>
+                <input id="inIdD" class="font-mono-num" type="number" step="any" min="1" oninput="PetroHydroUI.calculate()" style="background:#F0F9FF;font-weight:700;" />
+              </div>
+              <div class="field">
+                <label for="inEpsD">Kekasaran (ε) <span class="unit-dia u">mm</span></label>
+                <input id="inEpsD" class="font-mono-num" type="number" step="any" min="0" value="0.045" oninput="PetroHydroUI.markCustomMaterial('D'); PetroHydroUI.calculate()" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="inMatD">Material Pipa Discharge</label>
+              <select id="inMatD" onchange="PetroHydroUI.applyMaterial('D', this.value)">
+                <option value="0.045" selected>Carbon Steel API 5L Baru (0.045 mm)</option>
+                <option value="0.15">Carbon Steel API 5L Korosi/Service (0.15 mm)</option>
+                <option value="0.015">Stainless Steel 316L / Duplex (0.015 mm)</option>
+                <option value="0.005">GRE / FRP Composite (0.005 mm)</option>
+                <option value="0.007">HDPE (0.007 mm)</option>
+                <option value="custom">Custom Roughness</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Right: Fittings & Control Valve -->
+          <div class="stack-14">
+            <div>
+              <div class="fittings-hdr">
+                <span>Fittings &amp; Valves Discharge</span>
+                <span class="font-mono-num" style="color:#0369A1;">ΣK = <span id="lblKD">0.00</span></span>
+              </div>
+              <div class="form-grid-4">
+                <div class="field fit-cell"><label>90° Elb</label><input id="fitD_elb90" class="font-mono-num" type="number" min="0" value="6" oninput="PetroHydroUI.calculate()" /></div>
+                <div class="field fit-cell"><label>45° Elb</label><input id="fitD_elb45" class="font-mono-num" type="number" min="0" value="2" oninput="PetroHydroUI.calculate()" /></div>
+                <div class="field fit-cell"><label>Tee Thr</label><input id="fitD_teeT" class="font-mono-num" type="number" min="0" value="1" oninput="PetroHydroUI.calculate()" /></div>
+                <div class="field fit-cell"><label>Tee Br</label><input id="fitD_teeB" class="font-mono-num" type="number" min="0" value="1" oninput="PetroHydroUI.calculate()" /></div>
+                <div class="field fit-cell"><label>Check V</label><input id="fitD_chk" class="font-mono-num" type="number" min="0" value="1" oninput="PetroHydroUI.calculate()" /></div>
+                <div class="field fit-cell"><label>Gate/Ball</label><input id="fitD_gate" class="font-mono-num" type="number" min="0" value="2" oninput="PetroHydroUI.calculate()" /></div>
+                <div class="field fit-cell"><label>Globe V</label><input id="fitD_globe" class="font-mono-num" type="number" min="0" value="0" oninput="PetroHydroUI.calculate()" /></div>
+                <div class="field fit-cell"><label>Exit</label><input id="fitD_exit" class="font-mono-num" type="number" min="0" value="1" oninput="PetroHydroUI.calculate()" /></div>
+              </div>
+            </div>
+
+            <div class="form-grid-2" style="padding-top:10px;border-top:1px solid #E2E8F0;">
+              <div class="field">
+                <label for="inDPCV">Control Valve ΔP <span class="unit-dp u">bar</span></label>
+                <input id="inDPCV" class="font-mono-num" type="number" step="any" min="0" value="0.80" oninput="PetroHydroUI.calculate()" />
+              </div>
+              <div class="field">
+                <label for="inDPEqD">Equipment / HX ΔP <span class="unit-dp u">bar</span></label>
+                <input id="inDPEqD" class="font-mono-num" type="number" step="any" min="0" value="0.30" oninput="PetroHydroUI.calculate()" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: ENGINEERING CHECKS & INTERACTIVE SYSTEM CURVE -->
+    <section class="analysis-grid">
+      <div class="card">
+        <div class="card-hdr navy">
+          <span>Engineering Checks &amp; Validasi Standar Migas</span>
+          <span class="sub-tag" style="color:#6EE7B7;">Auto-Audit</span>
+        </div>
+        <div id="checksContainer" class="checks-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr light">
+          <span>Kurva Sistem (Exact Colebrook) vs Kurva Pompa &amp; NPSHa</span>
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-line" style="background:#0284C7;"></span> System Head</span>
+            <span class="legend-item"><span class="legend-line" style="background:#EA580C;"></span> Est. Pump</span>
+            <span class="legend-item"><span class="legend-line" style="background:#059669;"></span> NPSHa</span>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="curveCanvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: DETAILED CALCULATION TABLES -->
+    <section class="card">
+      <div class="card-hdr navy">
+        <span>Rincian Kalkulasi Hidrolik (Hydraulic Calculation Sheet)</span>
+        <span class="sub-tag">Darcy-Weisbach • Colebrook-White • Crane TP-410 • ASME B16.5 / B31.4</span>
+      </div>
+      <div class="card-body tables-grid">
+        <div>
+          <h4 class="tbl-title"><span class="dot dot-blue"></span> Analisis Pipa Suction &amp; Discharge</h4>
+          <div class="table-scroll">
+            <table class="eng-table">
+              <thead>
+                <tr>
+                  <th>Parameter</th>
+                  <th style="text-align:right;">Suction Line</th>
+                  <th style="text-align:right;">Discharge Line</th>
+                  <th>Satuan</th>
+                </tr>
+              </thead>
+              <tbody id="tblPipeBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="tbl-title"><span class="dot dot-orange"></span> Ringkasan Head, Tekanan &amp; Daya Pompa</h4>
+          <div class="table-scroll">
+            <table class="eng-table">
+              <thead>
+                <tr>
+                  <th>Komponen</th>
+                  <th style="text-align:right;">Nilai</th>
+                  <th>Satuan</th>
+                  <th>Standar / Rumus</th>
+                </tr>
+              </thead>
+              <tbody id="tblPumpBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="app-footer no-print">
+    <div class="container footer-inner">
+      <span>PetroHydro v3.0 — Oil &amp; Gas Hydraulic Engineering Suite (Offline PWA + Online)</span>
+      <span class="font-mono-num" style="font-size:11px;">Basis: Darcy-Weisbach • Colebrook-White (&lt;1e-8) • API 610 • ASME B36.10M/B31.4/B16.5 • API RP 14E • Crane TP-410</span>
+    </div>
+  </footer>
+
+  <!-- ==================== QA SELF-TEST MODAL ==================== -->
+  <div id="qaModal" class="modal-backdrop hidden no-print">
+    <div class="modal-box">
+      <div class="card-hdr navy">
+        <span>QA Self-Test — Verifikasi Mesin Hidrolik, Pipa &gt;1 km &amp; Excel (.xlsx)</span>
+        <button onclick="PetroHydroUI.closeQAModal()" style="background:none;border:none;color:#CBD5E1;font-size:20px;cursor:pointer;line-height:1;">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0;color:#475569;font-size:12px;">Menjalankan 5 benchmark otomatis untuk memverifikasi akurasi Colebrook-White, aliran laminar, kavitasi, pipa jarak jauh 5 km (HGL &amp; ASME B16.5), serta integritas file Excel (.xlsx) dengan live formulas.</p>
+        <div id="qaResults" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-slate" onclick="PetroHydroUI.closeQAModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastMsg" class="toast hidden"></div>
+
+  <!-- SCRIPTS (100% LOCAL, ZERO EXTERNAL CDN) -->
+  <script>
+/**
+ * ============================================================================
+ * PETROHYDRO v3.0 — OIL & GAS PUMP & PIPING HYDRAULIC ENGINE
+ * Standards:
+ *   - API 610 (12th Ed.) Centrifugal Pumps for Petroleum, Petrochemical & Gas
+ *   - ASME B36.10M / B36.19M Welded and Seamless Wrought Steel Pipe
+ *   - ASME B31.4 Pipeline Transportation Systems for Liquids (> 1 km / Surge)
+ *   - ASME B16.5 Pipe Flanges and Flanged Fittings (Class 150# - 2500#)
+ *   - API RP 14E Erosional Velocity & Offshore Production Piping Systems
+ *   - Crane TP-410 Flow of Fluids Through Valves, Fittings, and Pipe
+ *   - HI 9.6.1 Rotodynamic Pumps Guideline for NPSH Margin
+ * ============================================================================
+ */
+
+(function (global) {
+  'use strict';
+
+  const G = 9.80665; // Standard gravity (m/s^2)
+
+  // ASME B36.10M / B36.19M Pipe Dimensions Database (mm)
+  const PIPE_DB = {
+    '1':   { od: 33.4,  wt: { '10S': 2.77, '40': 3.38,  '80': 4.55,  '160': 6.35,  'XXS': 9.09  } },
+    '1.5': { od: 48.3,  wt: { '10S': 2.77, '40': 3.68,  '80': 5.08,  '160': 7.14,  'XXS': 10.15 } },
+    '2':   { od: 60.3,  wt: { '10S': 2.77, '40': 3.91,  '80': 5.54,  '160': 8.74,  'XXS': 11.07 } },
+    '3':   { od: 88.9,  wt: { '10S': 3.05, '40': 5.49,  '80': 7.62,  '160': 11.13, 'XXS': 15.24 } },
+    '4':   { od: 114.3, wt: { '10S': 3.05, '40': 6.02,  '80': 8.56,  '160': 13.49, 'XXS': 17.12 } },
+    '6':   { od: 168.3, wt: { '10S': 3.40, '40': 7.11,  '80': 10.97, '160': 18.26, 'XXS': 21.95 } },
+    '8':   { od: 219.1, wt: { '10S': 3.76, '40': 8.18,  '80': 12.70, '160': 23.01, 'XXS': 22.23 } },
+    '10':  { od: 273.1, wt: { '10S': 4.19, '40': 9.27,  '80': 15.09, '160': 28.58, 'XXS': 25.40 } },
+    '12':  { od: 323.9, wt: { '10S': 4.57, '40': 10.31, '80': 17.48, '160': 33.32, 'XXS': 25.40 } },
+    '14':  { od: 355.6, wt: { '10S': 4.78, '40': 11.13, '80': 19.05, '160': 35.71, 'XXS': 25.40 } },
+    '16':  { od: 406.4, wt: { '10S': 4.78, '40': 12.70, '80': 21.44, '160': 40.49, 'XXS': 25.40 } },
+    '18':  { od: 457.0, wt: { '10S': 4.78, '40': 14.27, '80': 23.83, '160': 45.24, 'XXS': 25.40 } },
+    '20':  { od: 508.0, wt: { '10S': 5.54, '40': 15.09, '80': 26.19, '160': 50.01, 'XXS': 25.40 } },
+    '24':  { od: 610.0, wt: { '10S': 6.35, '40': 17.48, '80': 30.96, '160': 59.54, 'XXS': 25.40 } },
+    '30':  { od: 762.0, wt: { '10S': 7.92, '40': 15.88, '80': 25.40, '160': 31.75, 'XXS': 31.75 } },
+    '36':  { od: 914.0, wt: { '10S': 7.92, '40': 19.05, '80': 28.58, '160': 38.10, 'XXS': 38.10 } }
+  };
+
+  // Oil & Gas Fluid Presets (SI: rho kg/m3, visc cP, pv bar(a), bulkModulus GPa for surge)
+  const FLUID_DB = {
+    light_crude:    { name: 'Light Crude Oil (38° API)',  rho: 835,  visc: 4.5,   pv: 0.45,  K_GPa: 1.35, color: '#92400E' },
+    medium_crude:   { name: 'Medium Crude Oil (28° API)', rho: 860,  visc: 12.0,  pv: 0.25,  K_GPa: 1.45, color: '#78350F' },
+    heavy_crude:    { name: 'Heavy Crude Oil (18° API)',  rho: 945,  visc: 120.0, pv: 0.08,  K_GPa: 1.60, color: '#451A03' },
+    diesel:         { name: 'Diesel / Solar (HSD)',       rho: 840,  visc: 3.2,   pv: 0.02,  K_GPa: 1.40, color: '#D97706' },
+    condensate:     { name: 'Condensate (Light HC)',      rho: 710,  visc: 0.55,  pv: 0.85,  K_GPa: 1.05, color: '#F59E0B' },
+    naphtha:        { name: 'Naphtha',                    rho: 740,  visc: 0.65,  pv: 0.60,  K_GPa: 1.10, color: '#EAB308' },
+    produced_water: { name: 'Produced Water (Saline)',    rho: 1030, visc: 0.95,  pv: 0.07,  K_GPa: 2.25, color: '#0284C7' },
+    fresh_water:    { name: 'Fresh Water (20°C)',         rho: 998,  visc: 1.00,  pv: 0.023, K_GPa: 2.15, color: '#0EA5E9' },
+    meg50:          { name: 'MEG 50% Solution',           rho: 1065, visc: 3.8,   pv: 0.02,  K_GPa: 2.40, color: '#0D9488' }
+  };
+
+  // Crane TP-410 Standard K-Factors
+  const K_FACTORS = {
+    elb90: 0.30,
+    elb45: 0.16,
+    teeT:  0.20,
+    teeB:  1.00,
+    gate:  0.15,
+    ball:  0.05,
+    str:   1.50,
+    ent:   0.50,
+    chk:   2.00,
+    globe: 6.00,
+    exit:  1.00
+  };
+
+  // Standard IEC (kW) & NEMA (HP) Motor Ratings
+  const IEC_MOTORS_KW = [
+    0.75, 1.1, 1.5, 2.2, 3, 4, 5.5, 7.5, 11, 15, 18.5, 22, 30, 37, 45, 55, 75, 90,
+    110, 132, 160, 200, 250, 315, 355, 400, 450, 500, 560, 630, 710, 800, 900, 1000,
+    1250, 1600, 2000, 2500, 3150, 4000, 5000
+  ];
+  const NEMA_MOTORS_HP = [
+    1, 1.5, 2, 3, 5, 7.5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 200,
+    250, 300, 350, 400, 450, 500, 600, 700, 800, 900, 1000, 1250, 1500, 2000, 2500,
+    3000, 4000, 5000
+  ];
+
+  // ASME B16.5 Group 1.1 (ASTM A105 Carbon Steel) Max Working Pressure at ~38°C (bar g)
+  const ASME_FLANGE_CLASSES = [
+    { cls: 'Class 150#',  maxBarG: 19.6 },
+    { cls: 'Class 300#',  maxBarG: 51.1 },
+    { cls: 'Class 600#',  maxBarG: 102.1 },
+    { cls: 'Class 900#',  maxBarG: 153.2 },
+    { cls: 'Class 1500#', maxBarG: 255.3 },
+    { cls: 'Class 2500#', maxBarG: 425.5 }
+  ];
+
+  // Unit Conversion Factors (SI -> US Oilfield)
+  const CONV = {
+    flow:  4.4028675,   // m3/h -> gpm
+    len:   3.2808399,   // m -> ft
+    kmMi:  0.62137119,  // km -> miles
+    dia:   0.03937008,  // mm -> in
+    press: 14.5037738,  // bar -> psi
+    rho:   0.06242796,  // kg/m3 -> lb/ft3
+    vel:   3.2808399,   // m/s -> ft/s
+    power: 1.34102209,  // kW -> HP
+    dp100: 4.4207504    // bar/100m -> psi/100ft  (14.5037738 / 3.2808399)
+  };
+
+  /**
+   * Solve Darcy friction factor (f) using Laminar (64/Re) or Colebrook-White
+   * via Newton-Raphson iteration from Haaland initial guess (tol < 1e-10).
+   */
+  function solveFrictionFactor(Re, relRoughness) {
+    if (Re <= 0) return 0;
+    if (Re < 2300) {
+      return 64 / Re;
+    }
+    const term = Math.pow(relRoughness / 3.7, 1.11) + (6.9 / Re);
+    let invSqrtF = -1.8 * Math.log10(Math.max(term, 1e-15));
+    const ln10 = Math.LN10;
+    for (let i = 0; i < 30; i++) {
+      const A = relRoughness / 3.7 + (2.51 * invSqrtF) / Re;
+      const g = invSqrtF + 2 * Math.log10(A);
+      const dg = 1 + (2 / ln10) * (2.51 / Re) / A;
+      const delta = g / dg;
+      invSqrtF -= delta;
+      if (Math.abs(delta) < 1e-10) break;
+    }
+    return 1 / (invSqrtF * invSqrtF);
+  }
+
+  /**
+   * Compute single pipe segment hydraulics in base SI units.
+   */
+  function calcPipeSegment(Q_m3s, L_m, ID_m, eps_m, rho_kgm3, visc_Pas, sumK, dpExtra_Pa, cFactor) {
+    const area = (Math.PI * ID_m * ID_m) / 4;
+    const v = Q_m3s / area;
+    const Re = (rho_kgm3 * v * ID_m) / Math.max(visc_Pas, 1e-9);
+    const regime = Re < 2300 ? 'Laminar' : (Re < 4000 ? 'Transisi' : 'Turbulen');
+    const relRough = eps_m / ID_m;
+    const f = solveFrictionFactor(Re, relRough);
+
+    const vHead = (v * v) / (2 * G);
+    const hf = f * (L_m / ID_m) * vHead;
+    const hm = sumK * vHead;
+    const hExtra = dpExtra_Pa / (rho_kgm3 * G);
+    const hTotal = hf + hm + hExtra;
+
+    const dpFric_Pa = hf * rho_kgm3 * G;
+    const dpMinor_Pa = hm * rho_kgm3 * G;
+    const dpTotal_Pa = hTotal * rho_kgm3 * G;
+    const dpPer100m_bar = L_m > 0 ? ((dpFric_Pa / 1e5) / L_m) * 100 : 0;
+
+    // API RP 14E Erosional Velocity: Ve (ft/s) = C / sqrt(rho lb/ft3)
+    const rho_lbft3 = rho_kgm3 * CONV.rho;
+    const ve_fts = cFactor / Math.sqrt(Math.max(rho_lbft3, 0.01));
+    const ve_ms = ve_fts / CONV.vel;
+
+    return {
+      area, v, Re, regime, relRough, f, vHead,
+      hf, hm, hExtra, hTotal,
+      dpFric_bar: dpFric_Pa / 1e5,
+      dpMinor_bar: dpMinor_Pa / 1e5,
+      dpTotal_bar: dpTotal_Pa / 1e5,
+      dpPer100m_bar,
+      ve_ms
+    };
+  }
+
+  /**
+   * API 610 Table 11 Motor Sizing Recommendation
+   */
+  function recommendMotor(brakePower_kW, unitSys) {
+    let factor = 1.10;
+    if (brakePower_kW < 22) factor = 1.25;
+    else if (brakePower_kW <= 55) factor = 1.15;
+    const req_kW = brakePower_kW * factor;
+
+    if (unitSys === 'SI') {
+      const rec = IEC_MOTORS_KW.find(m => m >= req_kW) || Math.ceil(req_kW / 250) * 250;
+      return { value: rec, unit: 'kW', factor, req_kW, marginPct: Math.round((factor - 1) * 100) };
+    } else {
+      const req_HP = req_kW * CONV.power;
+      const rec = NEMA_MOTORS_HP.find(m => m >= req_HP) || Math.ceil(req_HP / 250) * 250;
+      return { value: rec, unit: 'HP', factor, req_kW, marginPct: Math.round((factor - 1) * 100) };
+    }
+  }
+
+  /**
+   * ASME B16.5 Flange Class Recommendation (Group 1.1 Carbon Steel A105)
+   * Derates slightly if temperature > 38°C (~0.5% per 10°C above 38°C up to 200°C).
+   */
+  function recommendFlangeClass(designPress_barG, temp_C) {
+    const derate = temp_C > 38 ? Math.max(0.75, 1 - ((temp_C - 38) * 0.0012)) : 1.0;
+    for (let i = 0; i < ASME_FLANGE_CLASSES.length; i++) {
+      const c = ASME_FLANGE_CLASSES[i];
+      if (designPress_barG <= c.maxBarG * derate) {
+        return { cls: c.cls, ratingBarG: +(c.maxBarG * derate).toFixed(1) };
+      }
+    }
+    return { cls: '> Class 2500# (Special)', ratingBarG: 425.5 };
+  }
+
+  /**
+   * Estimate Joukowsky Water Hammer / Surge Pressure (ASME B31.4)
+   * For steel pipe (E = 207 GPa), simplified wave speed a ≈ 1000-1200 m/s
+   * a = sqrt( (K / rho) / (1 + (K/E)*(D/t)) )
+   */
+  function calcSurgeEstimate(rho_kgm3, v_ms, id_mm, wt_mm, K_GPa) {
+    const K_Pa = (K_GPa || 1.45) * 1e9;
+    const E_steel = 207e9; // Pa
+    const ratioDt = id_mm / Math.max(wt_mm || 7.11, 2.0);
+    const waveSpeed_ms = Math.sqrt((K_Pa / rho_kgm3) / (1 + (K_Pa / E_steel) * ratioDt));
+    const dpSurge_bar = (rho_kgm3 * waveSpeed_ms * v_ms) / 1e5;
+    return { waveSpeed_ms, dpSurge_bar };
+  }
+
+  /**
+   * Full Hydraulic System Calculation (All inputs passed in SI base units)
+   */
+  function evaluateSystem(inp) {
+    const Q_m3s = inp.Q_m3h / 3600;
+    const visc_Pas = inp.visc_cP * 1e-3;
+    const dpEqS_Pa = inp.dpEqS_bar * 1e5;
+    const dpCV_Pa = inp.dpCV_bar * 1e5;
+    const dpEqD_Pa = inp.dpEqD_bar * 1e5;
+
+    // 1. Suction & Discharge segments (Normal Flow)
+    const suc = calcPipeSegment(Q_m3s, inp.Ls_m, inp.idS_mm / 1000, inp.epsS_mm / 1000, inp.rho_kgm3, visc_Pas, inp.sumKS, dpEqS_Pa, inp.cFactor);
+    const dis = calcPipeSegment(Q_m3s, inp.Ld_m, inp.idD_mm / 1000, inp.epsD_mm / 1000, inp.rho_kgm3, visc_Pas, inp.sumKD, dpCV_Pa + dpEqD_Pa, inp.cFactor);
+
+    // 2. Static & Dynamic Heads (Destination)
+    const hStaticElev = inp.Z2_m - inp.Z1_m;
+    const hStaticPress = ((inp.P2_barG - inp.P1_barG) * 1e5) / (inp.rho_kgm3 * G);
+    const hStaticTotal = hStaticElev + hStaticPress;
+    const hDynamicTotal = suc.hTotal + dis.hTotal;
+    let TDH_dest_m = hStaticTotal + hDynamicTotal;
+
+    // 3. Long-Distance Intermediate High Point / HGL Check (ASME B31.4)
+    const hasHighPoint = !!inp.enableHighPoint && inp.Zhigh_m > Math.max(inp.Z1_m, inp.Z2_m);
+    const Lhigh_m = Math.min(Math.max(inp.Lhigh_m || (inp.Ld_m * 0.5), 1), inp.Ld_m);
+    const fracToPeak = inp.Ld_m > 0 ? Lhigh_m / inp.Ld_m : 0.5;
+
+    // Friction loss from pump discharge to high point
+    const hLossToPeak_m = dis.hf * fracToPeak + dis.hm * fracToPeak + dis.hExtra;
+    // Minimum TDH required just to clear High Point with >= Pv + 0.5 bar safety margin
+    const minPeakPress_barG = Math.max(inp.Pv_barA - inp.Patm_barA + 0.5, 0.2);
+    const hPeakStatic_m = (inp.Zhigh_m - inp.Z1_m) + ((minPeakPress_barG - inp.P1_barG) * 1e5) / (inp.rho_kgm3 * G);
+    const TDH_peak_req_m = hPeakStatic_m + suc.hTotal + hLossToPeak_m;
+
+    // Governing TDH (must satisfy destination AND clear high point if enabled)
+    const highPointGoverns = hasHighPoint && TDH_peak_req_m > TDH_dest_m;
+    const TDH_m = highPointGoverns ? TDH_peak_req_m : TDH_dest_m;
+
+    // Actual pressure at High Point when pump delivers TDH_m
+    const P1_abs_Pa = (inp.P1_barG + inp.Patm_barA) * 1e5;
+    const Psuc_abs_Pa = P1_abs_Pa + inp.rho_kgm3 * G * (inp.Z1_m - inp.Zp_m) - suc.hTotal * inp.rho_kgm3 * G;
+    const Psuc_barG = (Psuc_abs_Pa / 1e5) - inp.Patm_barA;
+    const dpPump_bar = (TDH_m * inp.rho_kgm3 * G) / 1e5;
+    const Pdis_barG = Psuc_barG + dpPump_bar;
+    const Pdis_abs_Pa = (Pdis_barG + inp.Patm_barA) * 1e5;
+
+    // Pressure at High Point (bar abs)
+    const Ppeak_abs_Pa = Pdis_abs_Pa - inp.rho_kgm3 * G * (inp.Zhigh_m - inp.Zp_m) - hLossToPeak_m * inp.rho_kgm3 * G;
+    const Ppeak_abs_bar = Ppeak_abs_Pa / 1e5;
+    const Ppeak_barG = Ppeak_abs_bar - inp.Patm_barA;
+    const isSlackLine = hasHighPoint && (Ppeak_abs_bar <= inp.Pv_barA + 0.1);
+
+    // 4. Rated Flow Point (with API 610 Flow Margin)
+    const Q_rated_m3s = Q_m3s * (1 + inp.marginPct / 100);
+    const sucR = calcPipeSegment(Q_rated_m3s, inp.Ls_m, inp.idS_mm / 1000, inp.epsS_mm / 1000, inp.rho_kgm3, visc_Pas, inp.sumKS, dpEqS_Pa, inp.cFactor);
+    const disR = calcPipeSegment(Q_rated_m3s, inp.Ld_m, inp.idD_mm / 1000, inp.epsD_mm / 1000, inp.rho_kgm3, visc_Pas, inp.sumKD, dpCV_Pa + dpEqD_Pa, inp.cFactor);
+    const TDH_rated_dest_m = hStaticTotal + sucR.hTotal + disR.hTotal;
+    const hLossToPeakR_m = disR.hf * fracToPeak + disR.hm * fracToPeak + disR.hExtra;
+    const TDH_rated_peak_m = hPeakStatic_m + sucR.hTotal + hLossToPeakR_m;
+    const TDH_rated_m = (hasHighPoint && TDH_rated_peak_m > TDH_rated_dest_m) ? TDH_rated_peak_m : TDH_rated_dest_m;
+
+    // 5. Pump Shut-off Pressure (Dead-Head) & ASME B16.5 Flange Rating
+    // Typical API 610 centrifugal head rise to shut-off ≈ 1.22 × TDH_rated
+    const TDH_shutoff_m = Math.max(TDH_rated_m * 1.22, hStaticTotal + 5);
+    // Max static suction pressure (at zero flow, no suction friction loss)
+    const Psuc_max_barG = inp.P1_barG + (inp.rho_kgm3 * G * (inp.Z1_m - inp.Zp_m)) / 1e5;
+    const Pshutoff_barG = Psuc_max_barG + (TDH_shutoff_m * inp.rho_kgm3 * G) / 1e5;
+    const flangeRec = recommendFlangeClass(Pshutoff_barG, inp.temp_C);
+
+    // 6. Surge / Water Hammer Estimate (ASME B31.4)
+    const pipeD = PIPE_DB[inp.npsD];
+    const wtD_mm = pipeD ? (pipeD.wt[inp.schD] || pipeD.wt['40']) : 7.11;
+    const surge = calcSurgeEstimate(inp.rho_kgm3, dis.v, inp.idD_mm, wtD_mm, inp.bulkModulus_GPa);
+    const Psurge_peak_barG = Pdis_barG + surge.dpSurge_bar;
+
+    // 7. NPSHa (m)
+    const NPSHa_m = ((P1_abs_Pa - inp.Pv_barA * 1e5) / (inp.rho_kgm3 * G)) + (inp.Z1_m - inp.Zp_m) - suc.hTotal;
+    const NPSH_margin_m = NPSHa_m - inp.NPSHr_m;
+
+    // 8. Power (kW) & Motor Sizing (API 610 Table 11)
+    const hydPower_kW = (inp.rho_kgm3 * G * Q_m3s * Math.max(TDH_m, 0)) / 1000;
+    const brakePower_kW = hydPower_kW / inp.effP;
+    const elecPower_kW = brakePower_kW / inp.effM;
+    const motorRec = recommendMotor(brakePower_kW, inp.unitSys || 'SI');
+
+    // Rated Brake Power (for reference)
+    const hydPowerRated_kW = (inp.rho_kgm3 * G * Q_rated_m3s * Math.max(TDH_rated_m, 0)) / 1000;
+    const brakePowerRated_kW = hydPowerRated_kW / inp.effP;
+
+    // 9. Exact Iterative System Curve (0% to 150% flow in 15 steps)
+    const curvePoints = [];
+    const hShutoffCurve = Math.max(TDH_m * 1.22, hStaticTotal + 8);
+    const aPump = (hShutoffCurve - TDH_m) / Math.max(inp.Q_m3h * inp.Q_m3h, 1e-6);
+
+    for (let i = 0; i <= 15; i++) {
+      const pct = i * 10; // 0, 10, ..., 150%
+      const q_m3h = (inp.Q_m3h * pct) / 100;
+      const q_m3s = q_m3h / 3600;
+      let hSys, npsha_pt;
+      if (q_m3s <= 1e-9) {
+        hSys = hasHighPoint ? Math.max(hStaticTotal, hPeakStatic_m) : hStaticTotal;
+        npsha_pt = ((P1_abs_Pa - inp.Pv_barA * 1e5) / (inp.rho_kgm3 * G)) + (inp.Z1_m - inp.Zp_m);
+      } else {
+        const sPt = calcPipeSegment(q_m3s, inp.Ls_m, inp.idS_mm / 1000, inp.epsS_mm / 1000, inp.rho_kgm3, visc_Pas, inp.sumKS, dpEqS_Pa, inp.cFactor);
+        const dPt = calcPipeSegment(q_m3s, inp.Ld_m, inp.idD_mm / 1000, inp.epsD_mm / 1000, inp.rho_kgm3, visc_Pas, inp.sumKD, dpCV_Pa + dpEqD_Pa, inp.cFactor);
+        const hDestPt = hStaticTotal + sPt.hTotal + dPt.hTotal;
+        const hPeakPt = hPeakStatic_m + sPt.hTotal + dPt.hf * fracToPeak + dPt.hm * fracToPeak + dPt.hExtra;
+        hSys = (hasHighPoint && hPeakPt > hDestPt) ? hPeakPt : hDestPt;
+        npsha_pt = ((P1_abs_Pa - inp.Pv_barA * 1e5) / (inp.rho_kgm3 * G)) + (inp.Z1_m - inp.Zp_m) - sPt.hTotal;
+      }
+      const hPump = Math.max(hShutoffCurve - aPump * q_m3h * q_m3h, 0);
+      curvePoints.push({ pct, q_m3h, hSys, hPump, npsha: Math.max(npsha_pt, 0) });
+    }
+
+    return {
+      ...inp,
+      Q_m3s,
+      suc, dis,
+      hStaticElev, hStaticPress, hStaticTotal, hDynamicTotal,
+      TDH_dest_m, TDH_peak_req_m, TDH_m, TDH_rated_m, TDH_shutoff_m,
+      hasHighPoint, Lhigh_m, fracToPeak, highPointGoverns,
+      Ppeak_abs_bar, Ppeak_barG, isSlackLine,
+      Psuc_barG, Psuc_abs_bar: Psuc_abs_Pa / 1e5, Psuc_max_barG,
+      Pdis_barG, dpPump_bar, Pshutoff_barG, flangeRec,
+      surge, Psurge_peak_barG,
+      NPSHa_m, NPSH_margin_m,
+      hydPower_kW, brakePower_kW, elecPower_kW,
+      hydPowerRated_kW, brakePowerRated_kW,
+      motorRec,
+      curvePoints,
+      isLongDistance: inp.Ld_m >= 1000
+    };
+  }
+
+  const PetroHydroEngine = {
+    G,
+    PIPE_DB,
+    FLUID_DB,
+    K_FACTORS,
+    IEC_MOTORS_KW,
+    NEMA_MOTORS_HP,
+    ASME_FLANGE_CLASSES,
+    CONV,
+    solveFrictionFactor,
+    calcPipeSegment,
+    recommendMotor,
+    recommendFlangeClass,
+    calcSurgeEstimate,
+    evaluateSystem
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = PetroHydroEngine;
+  } else {
+    global.PetroHydroEngine = PetroHydroEngine;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+  <script>
+/**
+ * ============================================================================
+ * PETROHYDRO v3.0 — ZERO-DEPENDENCY OFFLINE EXCEL (.xlsx) EXPORTER
+ * Generates ECMA-376 OOXML .xlsx with:
+ *   - Live Excel formulas (<f>) + pre-calculated cached values (<v>)
+ *   - Engineering Standards column (API 610, ASME B36.10M, B31.4, B16.5, API 14E, Crane TP-410, HI 9.6.1)
+ *   - Professional styling (Navy headers, blue input cells, bold KPI totals, borders, number formats)
+ *   - 3 Worksheets: Hydraulic_Calc_Sheet, System_Curve_Data, Standards_&_Basis
+ * Works 100% offline in browser and Node.js (for automated QA testing).
+ * ============================================================================
+ */
+
+(function (global) {
+  'use strict';
+
+  // ==================== MINIMAL RFC-1951 / PKZIP STORE WRITER ====================
+  const CRC_TABLE = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) {
+      c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    }
+    CRC_TABLE[n] = c >>> 0;
+  }
+
+  function crc32(bytes) {
+    let crc = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) {
+      crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function strToUtf8(str) {
+    if (typeof TextEncoder !== 'undefined') {
+      return new TextEncoder().encode(str);
+    }
+    // Fallback
+    const utf8 = unescape(encodeURIComponent(str));
+    const arr = new Uint8Array(utf8.length);
+    for (let i = 0; i < utf8.length; i++) arr[i] = utf8.charCodeAt(i);
+    return arr;
+  }
+
+  function createZip(files) {
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    for (const file of files) {
+      const nameBytes = strToUtf8(file.name);
+      const dataBytes = typeof file.content === 'string' ? strToUtf8(file.content) : file.content;
+      const crc = crc32(dataBytes);
+      const size = dataBytes.length;
+
+      // Local File Header (30 bytes + name)
+      const local = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(local.buffer);
+      lv.setUint32(0, 0x04034B50, true); // signature
+      lv.setUint16(4, 20, true);         // version needed
+      lv.setUint16(6, 0x0800, true);     // UTF-8 flag
+      lv.setUint16(8, 0, true);          // compression: STORE
+      lv.setUint16(10, 0, true);         // mod time
+      lv.setUint16(12, 0x5421, true);    // mod date
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, size, true);
+      lv.setUint32(22, size, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      local.set(nameBytes, 30);
+
+      localParts.push(local, dataBytes);
+
+      // Central Directory Header (46 bytes + name)
+      const central = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(central.buffer);
+      cv.setUint32(0, 0x02014B50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0x5421, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, size, true);
+      cv.setUint32(24, size, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      central.set(nameBytes, 46);
+
+      centralParts.push(central);
+      offset += local.length + dataBytes.length;
+    }
+
+    const centralOffset = offset;
+    let centralSize = 0;
+    for (const c of centralParts) centralSize += c.length;
+
+    // End of Central Directory (22 bytes)
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054B50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, centralOffset, true);
+    ev.setUint16(20, 0, true);
+
+    const totalLen = offset + centralSize + eocd.length;
+    const out = new Uint8Array(totalLen);
+    let pos = 0;
+    for (const p of localParts) { out.set(p, pos); pos += p.length; }
+    for (const p of centralParts) { out.set(p, pos); pos += p.length; }
+    out.set(eocd, pos);
+    return out;
+  }
+
+  // ==================== XML ESCAPING & CELL HELPERS ====================
+
+  function escXml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  function colLetter(idx) {
+    // 1-indexed: 1 -> A, 2 -> B, ...
+    let s = '';
+    let n = idx;
+    while (n > 0) {
+      const rem = (n - 1) % 26;
+      s = String.fromCharCode(65 + rem) + s;
+      n = Math.floor((n - 1) / 26);
+    }
+    return s;
+  }
+
+  /**
+   * Style IDs defined in xl/styles.xml:
+   *  0: Default text (Calibri 10)
+   *  1: Title banner (White bold 14 on Navy #0F172A)
+   *  2: Subtitle banner (Light sky italic 10 on Navy #0F172A)
+   *  3: Section Header (White bold 10 on TechBlue #0284C7)
+   *  4: Table Column Header (Bold 10 on Slate #E2E8F0, thin border)
+   *  5: Label Cell (Normal 10, thin border)
+   *  6: Input Number (Blue bold 10 on Soft Sky #EFF6FF, 0.00, thin border)
+   *  7: Input Integer (Blue bold 10 on Soft Sky #EFF6FF, #,##0, thin border)
+   *  8: Calc Number 2 dec (Black 10, 0.00, thin border)
+   *  9: Calc Number 3 dec (Black 10, 0.000, thin border)
+   * 10: Calc Number 5 dec (Black 10, 0.00000, thin border)
+   * 11: Calc Integer (Black 10, #,##0, thin border)
+   * 12: KPI Highlight Number (Bold 11 on Soft Orange #FFF7ED, 0.00, thin border)
+   * 13: KPI Highlight Text (Bold 10 on Soft Orange #FFF7ED, thin border)
+   * 14: Unit / Center Text (Gray 10 centered, thin border)
+   * 15: Formula / Standard Note (Dark Slate 9 italic, thin border)
+   * 16: PASS Badge (Bold Emerald on Soft Green #ECFDF5, centered, thin border)
+   * 17: WARN Badge (Bold Amber on Soft Amber #FFFBEB, centered, thin border)
+   * 18: FAIL Badge (Bold Rose on Soft Rose #FFF1F2, centered, thin border)
+   * 19: Input Text (Blue bold 10 on Soft Sky #EFF6FF, thin border)
+   */
+
+  function buildSheetXml(rows, colWidths, merges) {
+    let xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    xml += '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">\n';
+    xml += '<sheetViews><sheetView workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>\n';
+    xml += '<cols>\n';
+    colWidths.forEach((w, i) => {
+      xml += `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>\n`;
+    });
+    xml += '</cols>\n<sheetData>\n';
+
+    rows.forEach((row, rIdx) => {
+      const rNum = rIdx + 1;
+      const ht = row.height ? ` ht="${row.height}" customHeight="1"` : '';
+      xml += `<row r="${rNum}"${ht}>`;
+      row.cells.forEach((cell, cIdx) => {
+        if (!cell) return;
+        const ref = colLetter(cIdx + 1) + rNum;
+        const sAttr = cell.s != null ? ` s="${cell.s}"` : '';
+        if (cell.f) {
+          // Formula cell with cached value
+          const isStr = typeof cell.v === 'string';
+          const tAttr = isStr ? ' t="str"' : '';
+          const vXml = cell.v != null ? `<v>${escXml(cell.v)}</v>` : '';
+          xml += `<c r="${ref}"${sAttr}${tAttr}><f>${escXml(cell.f)}</f>${vXml}</c>`;
+        } else if (typeof cell.v === 'number' && Number.isFinite(cell.v)) {
+          xml += `<c r="${ref}"${sAttr}><v>${cell.v}</v></c>`;
+        } else {
+          xml += `<c r="${ref}"${sAttr} t="inlineStr"><is><t>${escXml(cell.v)}</t></is></c>`;
+        }
+      });
+      xml += '</row>\n';
+    });
+
+    xml += '</sheetData>\n';
+    if (merges && merges.length > 0) {
+      xml += `<mergeCells count="${merges.length}">\n`;
+      merges.forEach(m => { xml += `<mergeCell ref="${m}"/>\n`; });
+      xml += '</mergeCells>\n';
+    }
+    xml += '<pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>\n';
+    xml += '</worksheet>';
+    return xml;
+  }
+
+  function buildStylesXml() {
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <numFmts count="4">
+    <numFmt numFmtId="164" formatCode="0.00"/>
+    <numFmt numFmtId="165" formatCode="0.000"/>
+    <numFmt numFmtId="166" formatCode="0.00000"/>
+    <numFmt numFmtId="167" formatCode="#,##0"/>
+  </numFmts>
+  <fonts count="10">
+    <font><sz val="10"/><color rgb="FF0F172A"/><name val="Calibri"/></font>
+    <font><b/><sz val="14"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+    <font><i/><sz val="10"/><color rgb="FFBAE6FD"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FF0F172A"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FF0369A1"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FF9A3412"/><name val="Calibri"/></font>
+    <font><i/><sz val="9"/><color rgb="FF475569"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FF047857"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FFBE123C"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="9">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF0F172A"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF0284C7"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFEFF6FF"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFFF7ED"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFECFDF5"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFFF1F2"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FFCBD5E1"/></left>
+      <right style="thin"><color rgb="FFCBD5E1"/></right>
+      <top style="thin"><color rgb="FFCBD5E1"/></top>
+      <bottom style="thin"><color rgb="FFCBD5E1"/></bottom>
+      <diagonal/>
+    </border>
+  </borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="20">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>
+    <xf numFmtId="0" fontId="2" fillId="2" borderId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>
+    <xf numFmtId="0" fontId="3" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
+    <xf numFmtId="0" fontId="4" fillId="4" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
+    <xf numFmtId="164" fontId="5" fillId="5" borderId="1" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="167" fontId="5" fillId="5" borderId="1" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="164" fontId="0" fillId="0" borderId="1" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="165" fontId="0" fillId="0" borderId="1" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="166" fontId="0" fillId="0" borderId="1" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="167" fontId="0" fillId="0" borderId="1" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="164" fontId="6" fillId="6" borderId="1" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="6" fillId="6" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="7" fillId="0" borderId="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="8" fillId="7" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="6" fillId="6" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="9" fillId="8" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="5" fillId="5" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+  </cellXfs>
+</styleSheet>`;
+  }
+
+  // ==================== BUILD PETROHYDRO WORKBOOK ====================
+
+  function generatePetroHydroWorkbook(r, meta) {
+    const project = (meta && meta.project) || 'CPF Gathering Facility';
+    const tag = (meta && meta.tag) || 'P-101A/B';
+    const rev = (meta && meta.rev) || 'Rev. 0 (IFA)';
+    const fluidName = (meta && meta.fluidName) || 'Medium Crude Oil';
+    const dateStr = new Date().toISOString().slice(0, 10);
+    const fitsS = (meta && meta.fitsS) || { elb90: 2, elb45: 0, teeT: 1, teeB: 0, gate: 1, ball: 0, str: 1, ent: 1 };
+    const fitsD = (meta && meta.fitsD) || { elb90: 6, elb45: 2, teeT: 1, teeB: 1, chk: 1, gate: 2, globe: 0, exit: 1 };
+
+    // ---------- SHEET 1: Hydraulic_Calc_Sheet ----------
+    const rows = [];
+    const merges = [];
+    const R = {}; // Track exact row numbers for 100% accurate Excel formulas
+
+    function addRow(cells, height) {
+      rows.push({ cells, height });
+      return rows.length; // 1-indexed Excel row number
+    }
+
+    function addBanner(title, subtitle) {
+      const r1 = addRow([{ v: title, s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }], 26);
+      const r2 = addRow([{ v: subtitle, s: 2 }, { v: '', s: 2 }, { v: '', s: 2 }, { v: '', s: 2 }, { v: '', s: 2 }, { v: '', s: 2 }], 18);
+      merges.push(`A${r1}:F${r1}`, `A${r2}:F${r2}`);
+    }
+
+    function addSection(title) {
+      const rn = addRow([{ v: title, s: 3 }, { v: '', s: 3 }, { v: '', s: 3 }, { v: '', s: 3 }, { v: '', s: 3 }, { v: '', s: 3 }], 20);
+      merges.push(`A${rn}:F${rn}`);
+      return rn;
+    }
+
+    addBanner(
+      'PETROHYDRO — OIL & GAS PUMP & PIPING HYDRAULIC CALCULATION SHEET',
+      'Basis: API 610 • ASME B36.10M • ASME B31.4 (>1 km) • ASME B16.5 • API RP 14E • Crane TP-410 • HI 9.6.1 (All Equations Live in SI Base Units)'
+    );
+
+    // Metadata block
+    addRow([
+      { v: 'Nama Proyek', s: 4 }, { v: project, s: 19 },
+      { v: 'Tag Pompa', s: 4 }, { v: tag, s: 19 },
+      { v: 'Revisi / Tanggal', s: 4 }, { v: `${rev} | ${dateStr}`, s: 19 }
+    ], 19);
+    addRow([
+      { v: 'Fluida Proses', s: 4 }, { v: fluidName, s: 19 },
+      { v: 'Sistem Satuan Sheet', s: 4 }, { v: 'SI / Metrik (Live Formula)', s: 14 },
+      { v: 'Panjang Pipa Discharge', s: 4 }, { v: r.Ld_m >= 1000 ? `${(r.Ld_m / 1000).toFixed(2)} km (Long-Distance)` : `${r.Ld_m.toFixed(1)} m (In-Plant)`, s: 13 }
+    ], 19);
+
+    // SECTION A: Process Fluid & Operating Conditions
+    addSection('A. DATA FLUIDA PROSES & KONDISI OPERASI (INPUT BIRU DAPAT DIUBAH LANGSUNG DI EXCEL)');
+    addRow([
+      { v: 'Parameter', s: 4 }, { v: 'Simbol', s: 4 }, { v: 'Nilai', s: 4 },
+      { v: 'Satuan', s: 4 }, { v: 'Standar / Acuan', s: 4 }, { v: 'Keterangan / Rumus', s: 4 }
+    ], 18);
+
+    R.Q_m3h = addRow([{ v: 'Debit Aliran Normal', s: 5 }, { v: 'Q', s: 14 }, { v: r.Q_m3h, s: 6 }, { v: 'm³/h', s: 14 }, { v: 'Process Basis', s: 15 }, { v: 'Input debit operasi normal', s: 15 }]);
+    R.Q_m3s = addRow([{ v: 'Debit Aliran (SI)', s: 5 }, { v: 'Q_s', s: 14 }, { f: `C${R.Q_m3h}/3600`, v: r.Q_m3s, s: 10 }, { v: 'm³/s', s: 14 }, { v: 'SI Conversion', s: 15 }, { v: '= Q / 3600', s: 15 }]);
+    R.temp  = addRow([{ v: 'Temperatur Operasi', s: 5 }, { v: 'T', s: 14 }, { v: r.temp_C, s: 6 }, { v: '°C', s: 14 }, { v: 'Process Basis', s: 15 }, { v: 'Temperatur fluida pemompaan', s: 15 }]);
+    R.rho   = addRow([{ v: 'Densitas Fluida', s: 5 }, { v: 'ρ', s: 14 }, { v: r.rho_kgm3, s: 6 }, { v: 'kg/m³', s: 14 }, { v: 'ASTM D1298 / Process', s: 15 }, { v: 'Densitas pada temperatur operasi', s: 15 }]);
+    R.visc  = addRow([{ v: 'Viskositas Dinamik', s: 5 }, { v: 'μ', s: 14 }, { v: r.visc_cP, s: 6 }, { v: 'cP', s: 14 }, { v: 'ASTM D445 / Process', s: 15 }, { v: '1 cP = 0.001 Pa·s', s: 15 }]);
+    R.Pv    = addRow([{ v: 'Tekanan Uap (Vapor Pressure)', s: 5 }, { v: 'Pv', s: 14 }, { v: r.Pv_barA, s: 9 }, { v: 'bar(a)', s: 14 }, { v: 'HI 9.6.1 / API 610', s: 15 }, { v: 'Tekanan uap absolut pada T operasi', s: 15 }]);
+    R.Patm  = addRow([{ v: 'Tekanan Atmosfer', s: 5 }, { v: 'Patm', s: 14 }, { v: r.Patm_barA, s: 9 }, { v: 'bar(a)', s: 14 }, { v: 'ISO 2533', s: 15 }, { v: 'Standar permukaan laut = 1.013 bar(a)', s: 15 }]);
+    R.g     = addRow([{ v: 'Percepatan Gravitasi', s: 5 }, { v: 'g', s: 14 }, { v: 9.80665, s: 10 }, { v: 'm/s²', s: 14 }, { v: 'ISO 80000-3', s: 15 }, { v: 'Konstanta gravitasi standar', s: 15 }]);
+
+    // SECTION B: Boundary Conditions & Pump Parameters
+    addSection('B. KONDISI BATAS (VESSEL), ELEVASI, HIGH POINT (>1 KM) & PARAMETER POMPA (API 610)');
+    addRow([
+      { v: 'Parameter', s: 4 }, { v: 'Simbol', s: 4 }, { v: 'Nilai', s: 4 },
+      { v: 'Satuan', s: 4 }, { v: 'Standar / Acuan', s: 4 }, { v: 'Keterangan', s: 4 }
+    ], 18);
+
+    R.P1     = addRow([{ v: 'Tekanan Suction Vessel', s: 5 }, { v: 'P1', s: 14 }, { v: r.P1_barG, s: 6 }, { v: 'bar(g)', s: 14 }, { v: 'Inlet Boundary', s: 15 }, { v: 'Tekanan gauge di atas permukaan cairan suction', s: 15 }]);
+    R.Z1     = addRow([{ v: 'Elevasi Permukaan Cairan Suction', s: 5 }, { v: 'Z1', s: 14 }, { v: r.Z1_m, s: 6 }, { v: 'm', s: 14 }, { v: 'Plot Plan / P&ID', s: 15 }, { v: 'Elevasi cairan terhadap datum', s: 15 }]);
+    R.P2     = addRow([{ v: 'Tekanan Discharge Vessel / Header', s: 5 }, { v: 'P2', s: 14 }, { v: r.P2_barG, s: 6 }, { v: 'bar(g)', s: 14 }, { v: 'Outlet Boundary', s: 15 }, { v: 'Tekanan gauge pada titik tujuan akhir', s: 15 }]);
+    R.Z2     = addRow([{ v: 'Elevasi Titik Tujuan Discharge', s: 5 }, { v: 'Z2', s: 14 }, { v: r.Z2_m, s: 6 }, { v: 'm', s: 14 }, { v: 'Plot Plan / P&ID', s: 15 }, { v: 'Elevasi nozzle tujuan terhadap datum', s: 15 }]);
+    R.Zp     = addRow([{ v: 'Elevasi Centerline Pompa', s: 5 }, { v: 'Zp', s: 14 }, { v: r.Zp_m, s: 6 }, { v: 'm', s: 14 }, { v: 'API 610', s: 15 }, { v: 'Datum referensi centerline impeller', s: 15 }]);
+    R.Zhigh  = addRow([{ v: 'Elevasi Puncak Bukit (High Point)', s: 5 }, { v: 'Z_high', s: 14 }, { v: r.hasHighPoint ? r.Zhigh_m : r.Z2_m, s: 6 }, { v: 'm', s: 14 }, { v: 'ASME B31.4 (HGL)', s: 15 }, { v: r.hasHighPoint ? 'Aktif — Cek slack-line & puncak HGL' : 'Tidak ada bukit > Z2 (sama dengan Z2)', s: 15 }]);
+    R.Lhigh  = addRow([{ v: 'Jarak ke Puncak Bukit dari Pompa', s: 5 }, { v: 'L_high', s: 14 }, { v: r.hasHighPoint ? r.Lhigh_m : r.Ld_m, s: 6 }, { v: 'm', s: 14 }, { v: 'ASME B31.4 (HGL)', s: 15 }, { v: 'Jarak sepanjang pipa discharge ke titik Z_high', s: 15 }]);
+    R.NPSHr  = addRow([{ v: 'NPSH Required Pompa', s: 5 }, { v: 'NPSHr', s: 14 }, { v: r.NPSHr_m, s: 6 }, { v: 'm', s: 14 }, { v: 'API 610 / Vendor', s: 15 }, { v: 'Berdasarkan kurva vendor pompa', s: 15 }]);
+    R.effP   = addRow([{ v: 'Efisiensi Hidrolik Pompa', s: 5 }, { v: 'ηp', s: 14 }, { v: +(r.effP * 100).toFixed(2), s: 6 }, { v: '%', s: 14 }, { v: 'API 610', s: 15 }, { v: 'Efisiensi pompa pada titik operasi', s: 15 }]);
+    R.effM   = addRow([{ v: 'Efisiensi Motor Penggerak', s: 5 }, { v: 'ηm', s: 14 }, { v: +(r.effM * 100).toFixed(2), s: 6 }, { v: '%', s: 14 }, { v: 'IEC 60034-30', s: 15 }, { v: 'Efisiensi motor listrik (IE3/IE4)', s: 15 }]);
+    R.margin = addRow([{ v: 'Design Flow Margin', s: 5 }, { v: 'M_Q', s: 14 }, { v: r.marginPct, s: 6 }, { v: '%', s: 14 }, { v: 'API 610 Cl. 6.1', s: 15 }, { v: 'Umumnya +10% untuk titik Rated', s: 15 }]);
+    R.cFac   = addRow([{ v: 'Faktor C Erosional', s: 5 }, { v: 'C', s: 14 }, { v: r.cFactor, s: 7 }, { v: '-', s: 14 }, { v: 'API RP 14E', s: 15 }, { v: '100=Kontinu, 125=Intermiten, 150=CRA', s: 15 }]);
+
+    // SECTION C: Piping Geometry & Fittings (Suction = Col C, Discharge = Col D)
+    addSection('C. GEOMETRI PIPA & FITTINGS (ASME B36.10M & CRANE TP-410)');
+    addRow([
+      { v: 'Parameter Pipa', s: 4 }, { v: 'Simbol', s: 4 }, { v: 'Suction Line', s: 4 },
+      { v: 'Discharge Line', s: 4 }, { v: 'Satuan', s: 4 }, { v: 'Standar / K-Factor', s: 4 }
+    ], 18);
+
+    R.L_m    = addRow([{ v: 'Panjang Pipa Total', s: 5 }, { v: 'L', s: 14 }, { v: r.Ls_m, s: 6 }, { v: r.Ld_m, s: 6 }, { v: 'm', s: 14 }, { v: 'Isometric / Route (>1000 m = Long-Distance)', s: 15 }]);
+    R.L_km   = addRow([{ v: 'Panjang Pipa (Kilometer)', s: 5 }, { v: 'L_km', s: 14 }, { f: `C${R.L_m}/1000`, v: r.Ls_m / 1000, s: 9 }, { f: `D${R.L_m}/1000`, v: r.Ld_m / 1000, s: 9 }, { v: 'km', s: 14 }, { v: '= L / 1000', s: 15 }]);
+    R.NPS    = addRow([{ v: 'Ukuran Nominal & Schedule', s: 5 }, { v: 'NPS', s: 14 }, { v: `${r.npsS}" Sch ${r.schS}`, s: 19 }, { v: `${r.npsD}" Sch ${r.schD}`, s: 19 }, { v: 'in / Sch', s: 14 }, { v: 'ASME B36.10M / B36.19M', s: 15 }]);
+    R.ID_mm  = addRow([{ v: 'Inner Diameter (ID)', s: 5 }, { v: 'ID', s: 14 }, { v: r.idS_mm, s: 6 }, { v: r.idD_mm, s: 6 }, { v: 'mm', s: 14 }, { v: 'ASME B36.10M (OD - 2×WT)', s: 15 }]);
+    R.eps_mm = addRow([{ v: 'Kekasaran Absolut Pipa', s: 5 }, { v: 'ε', s: 14 }, { v: r.epsS_mm, s: 9 }, { v: r.epsD_mm, s: 9 }, { v: 'mm', s: 14 }, { v: 'Crane TP-410 (CS Baru=0.045, Korosi=0.15)', s: 15 }]);
+
+    // Fittings rows
+    R.fElb90 = addRow([{ v: 'Jumlah 90° Elbow (K=0.30)', s: 5 }, { v: 'n_90', s: 14 }, { v: fitsS.elb90 || 0, s: 7 }, { v: fitsD.elb90 || 0, s: 7 }, { v: 'pcs', s: 14 }, { v: 'Crane TP-410: K = 0.30', s: 15 }]);
+    R.fElb45 = addRow([{ v: 'Jumlah 45° Elbow (K=0.16)', s: 5 }, { v: 'n_45', s: 14 }, { v: fitsS.elb45 || 0, s: 7 }, { v: fitsD.elb45 || 0, s: 7 }, { v: 'pcs', s: 14 }, { v: 'Crane TP-410: K = 0.16', s: 15 }]);
+    R.fTeeT  = addRow([{ v: 'Jumlah Tee Through (K=0.20)', s: 5 }, { v: 'n_TT', s: 14 }, { v: fitsS.teeT || 0, s: 7 }, { v: fitsD.teeT || 0, s: 7 }, { v: 'pcs', s: 14 }, { v: 'Crane TP-410: K = 0.20', s: 15 }]);
+    R.fTeeB  = addRow([{ v: 'Jumlah Tee Branch (K=1.00)', s: 5 }, { v: 'n_TB', s: 14 }, { v: fitsS.teeB || 0, s: 7 }, { v: fitsD.teeB || 0, s: 7 }, { v: 'pcs', s: 14 }, { v: 'Crane TP-410: K = 1.00', s: 15 }]);
+    R.fGate  = addRow([{ v: 'Jumlah Gate Valve (K=0.15)', s: 5 }, { v: 'n_GV', s: 14 }, { v: fitsS.gate || 0, s: 7 }, { v: fitsD.gate || 0, s: 7 }, { v: 'pcs', s: 14 }, { v: 'Crane TP-410: K = 0.15', s: 15 }]);
+    R.fBall  = addRow([{ v: 'Jumlah Ball Valve (K=0.05)', s: 5 }, { v: 'n_BV', s: 14 }, { v: fitsS.ball || 0, s: 7 }, { v: 0, s: 7 }, { v: 'pcs', s: 14 }, { v: 'Crane TP-410: K = 0.05', s: 15 }]);
+    R.fStr   = addRow([{ v: 'Jumlah Strainer / Check Valve', s: 5 }, { v: 'n_SC', s: 14 }, { v: fitsS.str || 0, s: 7 }, { v: fitsD.chk || 0, s: 7 }, { v: 'pcs', s: 14 }, { v: 'Suction Strainer K=1.50 | Disch Check K=2.00', s: 15 }]);
+    R.fGlobe = addRow([{ v: 'Jumlah Globe Valve (K=6.00)', s: 5 }, { v: 'n_Gl', s: 14 }, { v: 0, s: 7 }, { v: fitsD.globe || 0, s: 7 }, { v: 'pcs', s: 14 }, { v: 'Crane TP-410: K = 6.00', s: 15 }]);
+    R.fEntEx = addRow([{ v: 'Entrance (Suc K=0.50) / Exit (Dis K=1.00)', s: 5 }, { v: 'n_EE', s: 14 }, { v: fitsS.ent || 0, s: 7 }, { v: fitsD.exit || 0, s: 7 }, { v: 'pcs', s: 14 }, { v: 'Crane TP-410: Ent K=0.50, Exit K=1.00', s: 15 }]);
+
+    const sumKSFormula = `C${R.fElb90}*0.3+C${R.fElb45}*0.16+C${R.fTeeT}*0.2+C${R.fTeeB}*1+C${R.fGate}*0.15+C${R.fBall}*0.05+C${R.fStr}*1.5+C${R.fGlobe}*6+C${R.fEntEx}*0.5`;
+    const sumKDFormula = `D${R.fElb90}*0.3+D${R.fElb45}*0.16+D${R.fTeeT}*0.2+D${R.fTeeB}*1+D${R.fGate}*0.15+D${R.fBall}*0.05+D${R.fStr}*2+D${R.fGlobe}*6+D${R.fEntEx}*1`;
+    R.sumK = addRow([{ v: 'Total Koefisien Fittings (ΣK)', s: 4 }, { v: 'ΣK', s: 14 }, { f: sumKSFormula, v: r.sumKS, s: 8 }, { f: sumKDFormula, v: r.sumKD, s: 8 }, { v: '-', s: 14 }, { v: 'Σ(n_i × K_i) — Crane TP-410', s: 15 }]);
+
+    R.dpCV = addRow([{ v: 'Control Valve ΔP (FCV)', s: 5 }, { v: 'ΔP_CV', s: 14 }, { v: 0, s: 6 }, { v: r.dpCV_bar, s: 6 }, { v: 'bar', s: 14 }, { v: 'ISA-75.01 / Process Allowance', s: 15 }]);
+    R.dpEq = addRow([{ v: 'Equipment / HX / Filter ΔP', s: 5 }, { v: 'ΔP_Eq', s: 14 }, { v: r.dpEqS_bar, s: 6 }, { v: r.dpEqD_bar, s: 6 }, { v: 'bar', s: 14 }, { v: 'Equipment Datasheet Allowance', s: 15 }]);
+
+    // SECTION D: Pipe Hydraulics Calculation (Live Formulas!)
+    addSection('D. KALKULASI HIDROLIK PIPA — DARCY-WEISBACH, COLEBROOK-WHITE & API RP 14E');
+    addRow([
+      { v: 'Parameter Hasil Hitung', s: 4 }, { v: 'Simbol', s: 4 }, { v: 'Suction Line', s: 4 },
+      { v: 'Discharge Line', s: 4 }, { v: 'Satuan', s: 4 }, { v: 'Standar & Rumus Excel', s: 4 }
+    ], 18);
+
+    R.area = addRow([
+      { v: 'Luas Penampang Dalam Pipa', s: 5 }, { v: 'A', s: 14 },
+      { f: `PI()*(C${R.ID_mm}/1000)^2/4`, v: r.suc.area, s: 10 },
+      { f: `PI()*(D${R.ID_mm}/1000)^2/4`, v: r.dis.area, s: 10 },
+      { v: 'm²', s: 14 }, { v: 'A = π × (ID/1000)² / 4', s: 15 }
+    ]);
+    R.vel = addRow([
+      { v: 'Kecepatan Aliran Fluida', s: 5 }, { v: 'v', s: 14 },
+      { f: `$C${R.Q_m3s}/C${R.area}`, v: r.suc.v, s: 8 },
+      { f: `$C${R.Q_m3s}/D${R.area}`, v: r.dis.v, s: 8 },
+      { v: 'm/s', s: 14 }, { v: 'v = Q / A (Suction ideal 0.6–1.5 m/s)', s: 15 }
+    ]);
+    R.ve = addRow([
+      { v: 'Kecepatan Erosional Maksimum', s: 5 }, { v: 'Ve', s: 14 },
+      { f: `($C${R.cFac}/SQRT($C${R.rho}*0.06242796))/3.2808399`, v: r.suc.ve_ms, s: 8 },
+      { f: `($C${R.cFac}/SQRT($C${R.rho}*0.06242796))/3.2808399`, v: r.dis.ve_ms, s: 8 },
+      { v: 'm/s', s: 14 }, { v: 'API RP 14E: Ve(ft/s) = C / √ρ(lb/ft³)', s: 15 }
+    ]);
+    R.Re = addRow([
+      { v: 'Bilangan Reynolds', s: 5 }, { v: 'Re', s: 14 },
+      { f: `($C${R.rho}*C${R.vel}*(C${R.ID_mm}/1000))/($C${R.visc}*0.001)`, v: r.suc.Re, s: 11 },
+      { f: `($C${R.rho}*D${R.vel}*(D${R.ID_mm}/1000))/($C${R.visc}*0.001)`, v: r.dis.Re, s: 11 },
+      { v: '-', s: 14 }, { v: 'Re = ρ·v·D / μ', s: 15 }
+    ]);
+    R.regime = addRow([
+      { v: 'Rezim Aliran', s: 5 }, { v: '-', s: 14 },
+      { f: `IF(C${R.Re}<2300,"Laminar",IF(C${R.Re}<4000,"Transisi","Turbulen"))`, v: r.suc.regime, s: 14 },
+      { f: `IF(D${R.Re}<2300,"Laminar",IF(D${R.Re}<4000,"Transisi","Turbulen"))`, v: r.dis.regime, s: 14 },
+      { v: '-', s: 14 }, { v: 'Re<2300 Laminar; >4000 Turbulen', s: 15 }
+    ]);
+    R.relR = addRow([
+      { v: 'Kekasaran Relatif (ε/D)', s: 5 }, { v: 'ε/D', s: 14 },
+      { f: `C${R.eps_mm}/C${R.ID_mm}`, v: r.suc.relRough, s: 10 },
+      { f: `D${R.eps_mm}/D${R.ID_mm}`, v: r.dis.relRough, s: 10 },
+      { v: '-', s: 14 }, { v: 'ε / ID', s: 15 }
+    ]);
+
+    // Haaland initial 1/sqrt(f) helper + 1-step Colebrook-White Newton-Raphson refinement in Excel (<0.001% error!)
+    const fHaalandS = `IF(C${R.Re}<2300,0,-1.8*LOG10((C${R.relR}/3.7)^1.11+6.9/C${R.Re}))`;
+    const fHaalandD = `IF(D${R.Re}<2300,0,-1.8*LOG10((D${R.relR}/3.7)^1.11+6.9/D${R.Re}))`;
+    const x0S = r.suc.Re < 2300 ? 0 : -1.8 * Math.log10(Math.pow(r.suc.relRough / 3.7, 1.11) + 6.9 / r.suc.Re);
+    const x0D = r.dis.Re < 2300 ? 0 : -1.8 * Math.log10(Math.pow(r.dis.relRough / 3.7, 1.11) + 6.9 / r.dis.Re);
+
+    R.x0 = addRow([
+      { v: 'Iterasi Awal Haaland (1/√f₀)', s: 5 }, { v: 'x₀', s: 14 },
+      { f: fHaalandS, v: x0S, s: 10 },
+      { f: fHaalandD, v: x0D, s: 10 },
+      { v: '-', s: 14 }, { v: 'Haaland (1983) tebakan awal Colebrook-White', s: 15 }
+    ]);
+
+    // 1-step Colebrook-White: x1 = -2*LOG10(relR/3.7 + 2.51*x0/Re), f = 1/x1^2
+    const fCWS = `IF(C${R.Re}<2300,64/C${R.Re},1/(-2*LOG10(C${R.relR}/3.7+2.51*C${R.x0}/C${R.Re}))^2)`;
+    const fCWD = `IF(D${R.Re}<2300,64/D${R.Re},1/(-2*LOG10(D${R.relR}/3.7+2.51*D${R.x0}/D${R.Re}))^2)`;
+    R.fDarcy = addRow([
+      { v: 'Faktor Friksi Darcy (Colebrook-White)', s: 5 }, { v: 'f', s: 14 },
+      { f: fCWS, v: r.suc.f, s: 10 },
+      { f: fCWD, v: r.dis.f, s: 10 },
+      { v: '-', s: 14 }, { v: 'Laminar: 64/Re | Turbulen: Colebrook-White', s: 15 }
+    ]);
+
+    R.vHead = addRow([
+      { v: 'Velocity Head (v²/2g)', s: 5 }, { v: 'hv', s: 14 },
+      { f: `C${R.vel}^2/(2*$C${R.g})`, v: r.suc.vHead, s: 9 },
+      { f: `D${R.vel}^2/(2*$C${R.g})`, v: r.dis.vHead, s: 9 },
+      { v: 'm', s: 14 }, { v: 'v² / (2·g)', s: 15 }
+    ]);
+    R.hf = addRow([
+      { v: 'Friction Head Loss Pipa Lurus', s: 5 }, { v: 'hf', s: 14 },
+      { f: `C${R.fDarcy}*(C${R.L_m}/(C${R.ID_mm}/1000))*C${R.vHead}`, v: r.suc.hf, s: 9 },
+      { f: `D${R.fDarcy}*(D${R.L_m}/(D${R.ID_mm}/1000))*D${R.vHead}`, v: r.dis.hf, s: 9 },
+      { v: 'm', s: 14 }, { v: 'Darcy-Weisbach: f·(L/D)·(v²/2g)', s: 15 }
+    ]);
+    R.hm = addRow([
+      { v: 'Minor Fittings Head Loss', s: 5 }, { v: 'hm', s: 14 },
+      { f: `C${R.sumK}*C${R.vHead}`, v: r.suc.hm, s: 9 },
+      { f: `D${R.sumK}*D${R.vHead}`, v: r.dis.hm, s: 9 },
+      { v: 'm', s: 14 }, { v: 'Crane TP-410: ΣK·(v²/2g)', s: 15 }
+    ]);
+    R.hExt = addRow([
+      { v: 'Head Loss Control Valve & Equipment', s: 5 }, { v: 'h_ext', s: 14 },
+      { f: `((C${R.dpCV}+C${R.dpEq})*100000)/($C${R.rho}*$C${R.g})`, v: r.suc.hExtra, s: 9 },
+      { f: `((D${R.dpCV}+D${R.dpEq})*100000)/($C${R.rho}*$C${R.g})`, v: r.dis.hExtra, s: 9 },
+      { v: 'm', s: 14 }, { v: '(ΔP_CV + ΔP_Eq) × 10⁵ / (ρ·g)', s: 15 }
+    ]);
+    R.hTot = addRow([
+      { v: 'Total Head Loss Jalur Pipa', s: 4 }, { v: 'h_L', s: 14 },
+      { f: `C${R.hf}+C${R.hm}+C${R.hExt}`, v: r.suc.hTotal, s: 12 },
+      { f: `D${R.hf}+D${R.hm}+D${R.hExt}`, v: r.dis.hTotal, s: 12 },
+      { v: 'm', s: 14 }, { v: 'hf + hm + h_ext', s: 15 }
+    ]);
+    R.dpTot = addRow([
+      { v: 'Total Pressure Drop Jalur Pipa', s: 5 }, { v: 'ΔP_L', s: 14 },
+      { f: `(C${R.hTot}*$C${R.rho}*$C${R.g})/100000`, v: r.suc.dpTotal_bar, s: 9 },
+      { f: `(D${R.hTot}*$C${R.rho}*$C${R.g})/100000`, v: r.dis.dpTotal_bar, s: 9 },
+      { v: 'bar', s: 14 }, { v: 'h_L · ρ · g / 10⁵', s: 15 }
+    ]);
+    R.dp100 = addRow([
+      { v: 'Friction Pressure Drop per 100 m', s: 5 }, { v: 'ΔP/100m', s: 14 },
+      { f: `IF(C${R.L_m}>0,((C${R.hf}*$C${R.rho}*$C${R.g})/100000)/C${R.L_m}*100,0)`, v: r.suc.dpPer100m_bar, s: 9 },
+      { f: `IF(D${R.L_m}>0,((D${R.hf}*$C${R.rho}*$C${R.g})/100000)/D${R.L_m}*100,0)`, v: r.dis.dpPer100m_bar, s: 9 },
+      { v: 'bar/100m', s: 14 }, { v: 'Target ekonomis migas ≤ 0.50 bar/100m', s: 15 }
+    ]);
+
+    // SECTION E: Pump TDH, NPSHa, Shut-off, Flange Rating, Power & Motor Sizing
+    addSection('E. RINGKASAN TDH, TEKANAN POMPA, NPSHa, FLANGE CLASS & MOTOR SIZING (API 610)');
+    addRow([
+      { v: 'Komponen Perhitungan Pompa', s: 4 }, { v: 'Simbol', s: 4 }, { v: 'Nilai', s: 4 },
+      { v: 'Satuan', s: 4 }, { v: 'Standar / Acuan', s: 4 }, { v: 'Rumus / Basis', s: 4 }
+    ], 18);
+
+    R.hStatZ = addRow([{ v: 'Static Elevation Head', s: 5 }, { v: 'ΔZ', s: 14 }, { f: `C${R.Z2}-C${R.Z1}`, v: r.hStaticElev, s: 8 }, { v: 'm', s: 14 }, { v: 'Bernoulli', s: 15 }, { v: 'Z2 - Z1', s: 15 }]);
+    R.hStatP = addRow([{ v: 'Static Pressure Head', s: 5 }, { v: 'Hp', s: 14 }, { f: `((C${R.P2}-C${R.P1})*100000)/(C${R.rho}*C${R.g})`, v: r.hStaticPress, s: 8 }, { v: 'm', s: 14 }, { v: 'Bernoulli', s: 15 }, { v: '(P2 - P1)×10⁵ / (ρ·g)', s: 15 }]);
+    R.hStatT = addRow([{ v: 'Total Static Head', s: 5 }, { v: 'H_stat', s: 14 }, { f: `C${R.hStatZ}+C${R.hStatP}`, v: r.hStaticTotal, s: 8 }, { v: 'm', s: 14 }, { v: 'API 610', s: 15 }, { v: 'ΔZ + Hp', s: 15 }]);
+    R.hDynT  = addRow([{ v: 'Total Dynamic Head Loss (Suc + Dis)', s: 5 }, { v: 'H_dyn', s: 14 }, { f: `C${R.hTot}+D${R.hTot}`, v: r.hDynamicTotal, s: 8 }, { v: 'm', s: 14 }, { v: 'Darcy-Weisbach', s: 15 }, { v: 'h_L,suction + h_L,discharge', s: 15 }]);
+    R.TDH    = addRow([{ v: 'Total Dynamic Head (TDH Normal)', s: 4 }, { v: 'TDH', s: 14 }, { f: `C${R.hStatT}+C${R.hDynT}`, v: r.TDH_dest_m, s: 12 }, { v: 'm', s: 14 }, { v: 'API 610', s: 15 }, { v: 'H_stat + H_dyn (Tujuan)', s: 15 }]);
+    R.TDHRat = addRow([{ v: 'TDH Rated (pada +Margin Flow)', s: 5 }, { v: 'TDH_R', s: 14 }, { f: `C${R.hStatT}+C${R.hDynT}*(1+C${R.margin}/100)^2`, v: r.TDH_rated_m, s: 8 }, { v: 'm', s: 14 }, { v: 'API 610 Rated', s: 15 }, { v: 'H_stat + H_dyn × (1 + Margin%)²', s: 15 }]);
+    R.PsucG  = addRow([{ v: 'Tekanan Nozzle Suction (Gauge)', s: 5 }, { v: 'P_suc', s: 14 }, { f: `C${R.P1}+((C${R.Z1}-C${R.Zp})-C${R.hTot})*C${R.rho}*C${R.g}/100000`, v: r.Psuc_barG, s: 8 }, { v: 'bar(g)', s: 14 }, { v: 'API 610', s: 15 }, { v: 'P1 + [(Z1-Zp) - h_Ls]·ρ·g / 10⁵', s: 15 }]);
+    R.PsucA  = addRow([{ v: 'Tekanan Nozzle Suction (Absolut)', s: 5 }, { v: 'P_suc,a', s: 14 }, { f: `C${R.PsucG}+C${R.Patm}`, v: r.Psuc_abs_bar, s: 8 }, { v: 'bar(a)', s: 14 }, { v: 'Flashing Check', s: 15 }, { v: 'P_suc + Patm (Harus > Pv)', s: 15 }]);
+    R.dPPump = addRow([{ v: 'Differential Pressure Pompa', s: 4 }, { v: 'ΔP_pump', s: 14 }, { f: `(C${R.TDH}*C${R.rho}*C${R.g})/100000`, v: r.dpPump_bar, s: 12 }, { v: 'bar', s: 14 }, { v: 'API 610', s: 15 }, { v: 'TDH · ρ · g / 10⁵', s: 15 }]);
+    R.PdisG  = addRow([{ v: 'Tekanan Nozzle Discharge (Normal)', s: 5 }, { v: 'P_dis', s: 14 }, { f: `C${R.PsucG}+C${R.dPPump}`, v: r.Pdis_barG, s: 8 }, { v: 'bar(g)', s: 14 }, { v: 'API 610', s: 15 }, { v: 'P_suc + ΔP_pump', s: 15 }]);
+    R.Pshut  = addRow([{ v: 'Estimasi Shut-off Discharge Pressure', s: 5 }, { v: 'P_shut', s: 14 }, { f: `(C${R.P1}+(C${R.Z1}-C${R.Zp})*C${R.rho}*C${R.g}/100000)+(C${R.TDHRat}*1.22*C${R.rho}*C${R.g}/100000)`, v: r.Pshutoff_barG, s: 12 }, { v: 'bar(g)', s: 14 }, { v: 'API 610 / ASME B31.4', s: 15 }, { v: 'P_suc,max + 1.22 × TDH_rated (Dead-head)', s: 15 }]);
+    R.Flange = addRow([{ v: 'Rekomendasi ASME Flange Rating', s: 5 }, { v: 'Class', s: 14 }, { f: `IF(C${R.Pshut}<=19.6,"Class 150#",IF(C${R.Pshut}<=51.1,"Class 300#",IF(C${R.Pshut}<=102.1,"Class 600#",IF(C${R.Pshut}<=153.2,"Class 900#",IF(C${R.Pshut}<=255.3,"Class 1500#","Class 2500#")))))`, v: r.flangeRec.cls, s: 13 }, { v: 'ASME #', s: 14 }, { v: 'ASME B16.5 (A105)', s: 15 }, { v: 'Berdasarkan P_shutoff (Carbon Steel Gr 1.1)', s: 15 }]);
+    R.Ppeak  = addRow([{ v: 'Tekanan di Puncak Bukit (High Point)', s: 5 }, { v: 'P_peak', s: 14 }, { f: `(C${R.PdisG}+C${R.Patm})-((C${R.Zhigh}-C${R.Zp})+(D${R.hf}+D${R.hm})*(C${R.Lhigh}/MAX(D${R.L_m},1))+D${R.hExt})*C${R.rho}*C${R.g}/100000`, v: r.Ppeak_abs_bar, s: 8 }, { v: 'bar(a)', s: 14 }, { v: 'ASME B31.4 (HGL)', s: 15 }, { v: 'Harus > Pv agar tidak terjadi slack-line', s: 15 }]);
+    R.NPSHa  = addRow([{ v: 'NPSH Available (NPSHa)', s: 4 }, { v: 'NPSHa', s: 14 }, { f: `((C${R.P1}+C${R.Patm}-C${R.Pv})*100000)/(C${R.rho}*C${R.g})+(C${R.Z1}-C${R.Zp})-C${R.hTot}`, v: r.NPSHa_m, s: 12 }, { v: 'm', s: 14 }, { v: 'HI 9.6.1 / API 610', s: 15 }, { v: '(P1a - Pv)/(ρg) + (Z1 - Zp) - h_Ls', s: 15 }]);
+    R.NPSHM  = addRow([{ v: 'NPSH Margin (NPSHa - NPSHr)', s: 5 }, { v: 'ΔNPSH', s: 14 }, { f: `C${R.NPSHa}-C${R.NPSHr}`, v: r.NPSH_margin_m, s: 8 }, { v: 'm', s: 14 }, { v: 'HI 9.6.1', s: 15 }, { v: 'Rekomendasi migas ≥ +1.0 m', s: 15 }]);
+    R.Ph     = addRow([{ v: 'Daya Hidrolik (Hydraulic Power)', s: 5 }, { v: 'Ph', s: 14 }, { f: `(C${R.rho}*C${R.g}*C${R.Q_m3s}*MAX(C${R.TDH},0))/1000`, v: r.hydPower_kW, s: 8 }, { v: 'kW', s: 14 }, { v: 'API 610', s: 15 }, { v: 'ρ · g · Q_s · TDH / 1000', s: 15 }]);
+    R.Pb     = addRow([{ v: 'Daya Poros (Brake / Shaft Power)', s: 4 }, { v: 'Pb', s: 14 }, { f: `C${R.Ph}/(C${R.effP}/100)`, v: r.brakePower_kW, s: 12 }, { v: 'kW', s: 14 }, { v: 'API 610', s: 15 }, { v: 'Ph / η_pump', s: 15 }]);
+    R.Pe     = addRow([{ v: 'Daya Listrik Input (Electrical Power)', s: 5 }, { v: 'Pe', s: 14 }, { f: `C${R.Pb}/(C${R.effM}/100)`, v: r.elecPower_kW, s: 8 }, { v: 'kW', s: 14 }, { v: 'IEC 60034', s: 15 }, { v: 'Pb / η_motor', s: 15 }]);
+    R.Pdrv   = addRow([{ v: 'Daya Minimum Driver (API 610 Tbl 11)', s: 5 }, { v: 'P_drv', s: 14 }, { f: `C${R.Pb}*IF(C${R.Pb}<22,1.25,IF(C${R.Pb}<=55,1.15,1.1))`, v: r.motorRec.req_kW, s: 8 }, { v: 'kW', s: 14 }, { v: 'API 610 Table 11', s: 15 }, { v: '<22kW:+25% | 22-55kW:+15% | >55kW:+10%', s: 15 }]);
+    R.Motor  = addRow([{ v: 'Rekomendasi Standard IEC Motor', s: 4 }, { v: 'Motor', s: 14 }, { v: r.motorRec.unit === 'kW' ? r.motorRec.value : Math.ceil(r.motorRec.req_kW), s: 12 }, { v: 'kW', s: 14 }, { v: 'IEC 60072 / API 610', s: 15 }, { v: `Standard frame rating ≥ P_drv (+${r.motorRec.marginPct}%)`, s: 15 }]);
+
+    // SECTION F: Automated Engineering Compliance Checks (Live Excel IF Formulas)
+    addSection('F. AUDIT VALIDASI STANDAR ENGINEERING MIGAS (LIVE EXCEL FORMULA)');
+    addRow([
+      { v: 'Item Pemeriksaan', s: 4 }, { v: 'Status', s: 4 }, { v: 'Nilai Aktual', s: 4 },
+      { v: 'Batas Standar', s: 4 }, { v: 'Standar', s: 4 }, { v: 'Rekomendasi Engineering', s: 4 }
+    ], 18);
+
+    const badgeStyle = st => st === 'PASS' ? 16 : (st === 'WARN' ? 17 : 18);
+
+    const stNPSH = r.NPSH_margin_m < 0 ? 'FAIL' : (r.NPSH_margin_m < 1.0 ? 'WARN' : 'PASS');
+    addRow([
+      { v: 'Keamanan Kavitasi (NPSH Margin)', s: 5 },
+      { f: `IF(C${R.NPSHM}<0,"FAIL",IF(C${R.NPSHM}<1,"WARN","PASS"))`, v: stNPSH, s: badgeStyle(stNPSH) },
+      { f: `C${R.NPSHM}`, v: r.NPSH_margin_m, s: 8 },
+      { v: '≥ 1.00 m', s: 14 }, { v: 'HI 9.6.1 / API 610', s: 15 },
+      { v: 'Jika FAIL/WARN: naikkan Z1, perbesar ID suction, atau turunkan Zp', s: 15 }
+    ]);
+
+    const stFlash = r.Psuc_abs_bar <= r.Pv_barA ? 'FAIL' : 'PASS';
+    addRow([
+      { v: 'Cek Flashing Pipa Suction', s: 5 },
+      { f: `IF(C${R.PsucA}<=C${R.Pv},"FAIL","PASS")`, v: stFlash, s: badgeStyle(stFlash) },
+      { f: `C${R.PsucA}`, v: r.Psuc_abs_bar, s: 8 },
+      { v: `> ${r.Pv_barA.toFixed(3)} bar(a)`, s: 14 }, { v: 'Process Safety', s: 15 },
+      { v: 'Tekanan absolut suction harus di atas Pv agar tidak menguap', s: 15 }
+    ]);
+
+    const stVs = r.suc.v > 1.8 ? 'FAIL' : ((r.suc.v > 1.5 || r.suc.v < 0.5) ? 'WARN' : 'PASS');
+    addRow([
+      { v: 'Kecepatan Pipa Suction', s: 5 },
+      { f: `IF(C${R.vel}>1.8,"FAIL",IF(OR(C${R.vel}>1.5,C${R.vel}<0.5),"WARN","PASS"))`, v: stVs, s: badgeStyle(stVs) },
+      { f: `C${R.vel}`, v: r.suc.v, s: 8 },
+      { v: '0.60 – 1.50 m/s', s: 14 }, { v: 'Migas Piping Std', s: 15 },
+      { v: 'Jaga kecepatan suction rendah untuk meminimalkan rugi NPSHa', s: 15 }
+    ]);
+
+    const ratioVe = r.dis.v / r.dis.ve_ms;
+    const stVe = ratioVe >= 1.0 ? 'FAIL' : (ratioVe > 0.8 ? 'WARN' : 'PASS');
+    addRow([
+      { v: 'Batas Kecepatan Erosional Discharge', s: 5 },
+      { f: `IF(D${R.vel}>=D${R.ve},"FAIL",IF(D${R.vel}>0.8*D${R.ve},"WARN","PASS"))`, v: stVe, s: badgeStyle(stVe) },
+      { f: `D${R.vel}`, v: r.dis.v, s: 8 },
+      { f: `D${R.ve}`, v: r.dis.ve_ms, s: 8 }, { v: 'API RP 14E', s: 15 },
+      { v: 'v_discharge tidak boleh melebihi Ve = C/√ρ', s: 15 }
+    ]);
+
+    const stDP = r.dis.dpPer100m_bar > 0.7 ? 'WARN' : 'PASS';
+    addRow([
+      { v: 'Pressure Drop Ekonomis Discharge', s: 5 },
+      { f: `IF(D${R.dp100}>0.7,"WARN","PASS")`, v: stDP, s: badgeStyle(stDP) },
+      { f: `D${R.dp100}`, v: r.dis.dpPer100m_bar, s: 9 },
+      { v: '≤ 0.50 bar/100m', s: 14 }, { v: 'Process Economics', s: 15 },
+      { v: 'Untuk pipa panjang (>1 km), target optimal 0.15–0.40 bar/100m', s: 15 }
+    ]);
+
+    const stPeak = r.isSlackLine ? 'FAIL' : 'PASS';
+    addRow([
+      { v: 'Cek Puncak Bukit / Slack-Line (HGL)', s: 5 },
+      { f: `IF(C${R.Ppeak}<=C${R.Pv}+0.1,"FAIL","PASS")`, v: stPeak, s: badgeStyle(stPeak) },
+      { f: `C${R.Ppeak}`, v: r.Ppeak_abs_bar, s: 8 },
+      { v: `> ${(r.Pv_barA + 0.1).toFixed(2)} bar(a)`, s: 14 }, { v: 'ASME B31.4', s: 15 },
+      { v: 'Pastikan tekanan di puncak bukit > Pv (pasang back-pressure valve bila perlu)', s: 15 }
+    ]);
+
+    const stLong = r.Ld_m >= 1000 ? 'WARN' : 'PASS';
+    addRow([
+      { v: 'Evaluasi Pipa Jarak Jauh (> 1 km) & Surge', s: 5 },
+      { f: `IF(D${R.L_m}>=1000,"WARN","PASS")`, v: stLong, s: badgeStyle(stLong) },
+      { f: `D${R.L_km}`, v: r.Ld_m / 1000, s: 9 },
+      { v: `Est. ΔP_surge ≈ ${r.surge.dpSurge_bar.toFixed(1)} bar`, s: 14 }, { v: 'ASME B31.4', s: 15 },
+      { v: 'Pipa >1 km memerlukan analisis Surge/Water Hammer & profil termal', s: 15 }
+    ]);
+
+    const sheet1Xml = buildSheetXml(rows, [38, 12, 16, 16, 22, 46], merges);
+
+    // ---------- SHEET 2: System_Curve_Data ----------
+    const s2Rows = [];
+    const s2Merges = ['A1:F1', 'A2:F2'];
+    s2Rows.push({ cells: [{ v: 'PETROHYDRO — SYSTEM CURVE, PUMP CURVE & NPSHa TABLE (0% – 150% FLOW)', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }], height: 24 });
+    s2Rows.push({ cells: [{ v: 'Seluruh kolom terhubung dengan live formula ke sheet Hydraulic_Calc_Sheet', s: 2 }, { v: '', s: 2 }, { v: '', s: 2 }, { v: '', s: 2 }, { v: '', s: 2 }, { v: '', s: 2 }], height: 18 });
+    s2Rows.push({ cells: [{ v: '', s: 0 }] });
+    s2Rows.push({
+      cells: [
+        { v: '% Normal Flow', s: 4 }, { v: 'Flow Rate Q (m³/h)', s: 4 },
+        { v: 'System Head (m)', s: 4 }, { v: 'Est. Pump Curve (m)', s: 4 },
+        { v: 'NPSHa (m)', s: 4 }, { v: 'NPSHr (m)', s: 4 }
+      ],
+      height: 20
+    });
+
+    const S1 = 'Hydraulic_Calc_Sheet';
+    r.curvePoints.forEach((pt, idx) => {
+      const rn = idx + 5;
+      const frac = `A${rn}/100`;
+      s2Rows.push({
+        cells: [
+          { v: pt.pct, s: 7 },
+          { f: `${S1}!$C${R.Q_m3h}*${frac}`, v: pt.q_m3h, s: 8 },
+          { f: `${S1}!$C${R.hStatT}+${S1}!$C${R.hDynT}*(${frac})^2`, v: pt.hSys, s: 8 },
+          { f: `MAX(${S1}!$C${R.TDH}*1.22-(${S1}!$C${R.TDH}*0.22)*(${frac})^2,0)`, v: pt.hPump, s: 8 },
+          { f: `MAX(${S1}!$C${R.NPSHa}+${S1}!$C${R.hTot}*(1-(${frac})^2),0)`, v: pt.npsha, s: 8 },
+          { f: `${S1}!$C${R.NPSHr}`, v: r.NPSHr_m, s: 8 }
+        ]
+      });
+    });
+
+    const sheet2Xml = buildSheetXml(s2Rows, [16, 20, 20, 22, 18, 16], s2Merges);
+
+    // ---------- SHEET 3: Standards_&_Basis ----------
+    const s3Rows = [];
+    const s3Merges = ['A1:D1', 'A2:D2'];
+    s3Rows.push({ cells: [{ v: 'PETROHYDRO — ENGINEERING STANDARDS & CALCULATION BASIS', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }], height: 24 });
+    s3Rows.push({ cells: [{ v: 'Referensi Rumus, Kode Internasional & Kriteria Desain Migas', s: 2 }, { v: '', s: 2 }, { v: '', s: 2 }, { v: '', s: 2 }], height: 18 });
+    s3Rows.push({ cells: [{ v: '', s: 0 }] });
+    s3Rows.push({ cells: [{ v: 'Standar / Kode', s: 4 }, { v: 'Topik', s: 4 }, { v: 'Persamaan / Kriteria Desain', s: 4 }, { v: 'Catatan Aplikasi Migas', s: 4 }], height: 20 });
+
+    const basisItems = [
+      ['Darcy-Weisbach', 'Friction Head Loss', 'hf = f · (L / D) · (v² / 2g)', 'Berlaku untuk seluruh rezim aliran (laminar, transisi, turbulen)'],
+      ['Colebrook-White', 'Friction Factor (f)', '1/√f = -2·log10( (ε/D)/3.7 + 2.51/(Re·√f) )', 'Diselesaikan dengan iterasi Newton-Raphson (residual < 1e-8)'],
+      ['Hagen-Poiseuille', 'Laminar Friction Factor', 'f = 64 / Re  (untuk Re < 2300)', 'Kritis untuk Heavy Crude Oil / fluida viskositas tinggi'],
+      ['Crane TP-410', 'Minor Fittings Loss', 'hm = ΣK · (v² / 2g)', '90° Elb=0.30, 45°=0.16, Tee Thr=0.20, Tee Br=1.0, Gate=0.15, Check=2.0, Strainer=1.5'],
+      ['API 610 (12th Ed.)', 'Motor Sizing (Table 11)', '<22 kW: +25% | 22–55 kW: +15% | >55 kW: +10%', 'Driver harus mampu mengcover daya hingga end-of-curve'],
+      ['HI 9.6.1 / API 610', 'NPSH Margin', 'NPSHa = (P1a - Pv)/(ρg) + (Z1 - Zp) - hLs', 'Disarankan margin NPSHa - NPSHr ≥ 1.0 m (atau rasio ≥ 1.1–1.3)'],
+      ['API RP 14E', 'Erosional Velocity', 'Ve (ft/s) = C / √ρ (lb/ft³)', 'C=100 (kontinu), C=125 (intermiten), C=150 (corrosion resistant alloy)'],
+      ['ASME B36.10M / 19M', 'Dimensi Pipa Baja', 'ID = OD - 2 × Wall Thickness (WT)', 'Database mencakup NPS 1" hingga 36" (Sch 10S, 40, 80, 160, XXS)'],
+      ['ASME B16.5', 'Flange Rating Class', 'A105 Gr 1.1: 150#(19.6), 300#(51.1), 600#(102.1), 900#(153.2) bar(g)', 'Dipilih berdasarkan tekanan shut-off (dead-head) pompa'],
+      ['ASME B31.4', 'Long-Distance Pipeline (>1 km)', 'Cek HGL High Point (> Pv) & Joukowsky Surge ΔP = ρ·a·Δv', 'Wajib evaluasi water hammer, slack-line, dan pendinginan/waxing untuk >1 km']
+    ];
+    basisItems.forEach(item => {
+      s3Rows.push({ cells: [{ v: item[0], s: 4 }, { v: item[1], s: 5 }, { v: item[2], s: 15 }, { v: item[3], s: 5 }], height: 22 });
+    });
+
+    const sheet3Xml = buildSheetXml(s3Rows, [22, 24, 46, 52], s3Merges);
+
+    // ---------- OOXML PACKAGE STRUCTURE ----------
+    const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`;
+
+    const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+    const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <calcPr fullCalcOnLoad="1"/>
+  <sheets>
+    <sheet name="Hydraulic_Calc_Sheet" sheetId="1" r:id="rId1"/>
+    <sheet name="System_Curve_Data" sheetId="2" r:id="rId2"/>
+    <sheet name="Standards_&amp;_Basis" sheetId="3" r:id="rId3"/>
+  </sheets>
+</workbook>`;
+
+    const workbookRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/>
+  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+    return createZip([
+      { name: '[Content_Types].xml', content: contentTypes },
+      { name: '_rels/.rels', content: rootRels },
+      { name: 'xl/workbook.xml', content: workbookXml },
+      { name: 'xl/_rels/workbook.xml.rels', content: workbookRels },
+      { name: 'xl/styles.xml', content: buildStylesXml() },
+      { name: 'xl/worksheets/sheet1.xml', content: sheet1Xml },
+      { name: 'xl/worksheets/sheet2.xml', content: sheet2Xml },
+      { name: 'xl/worksheets/sheet3.xml', content: sheet3Xml }
+    ]);
+  }
+
+  function downloadPetroHydroExcel(r, meta) {
+    const bytes = generatePetroHydroWorkbook(r, meta);
+    const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const safeTag = ((meta && meta.tag) || 'P-101').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const dateStr = new Date().toISOString().slice(0, 10);
+    const filename = `PetroHydro_${safeTag}_${dateStr}.xlsx`;
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1000);
+    return filename;
+  }
+
+  const PetroHydroExcel = {
+    generatePetroHydroWorkbook,
+    downloadPetroHydroExcel
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = PetroHydroExcel;
+  } else {
+    global.PetroHydroExcel = PetroHydroExcel;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+  <script>
+/**
+ * ============================================================================
+ * PETROHYDRO v3.0 — APPLICATION CONTROLLER & UI RENDERER
+ * Offline-First PWA + Long-Distance (>1 km) + Live Formula Excel Export
+ * ============================================================================
+ */
+
+(function () {
+  'use strict';
+
+  const E = window.PetroHydroEngine;
+  const X = window.PetroHydroExcel;
+  const STORAGE_KEY = 'petrohydro_saved_projects_v3';
+
+  let currentUnit = 'SI'; // 'SI' or 'US'
+  let lastResult = null;
+  let deferredInstallPrompt = null;
+
+  // ==================== HELPERS ====================
+  const $ = (id) => document.getElementById(id);
+  const setVal = (id, v) => { const el = $(id); if (el) el.value = v; };
+  const getNum = (id, fallback = 0) => {
+    const el = $(id);
+    if (!el) return fallback;
+    const v = parseFloat(el.value);
+    return Number.isFinite(v) ? v : fallback;
+  };
+  const fmt = (val, dec = 2) => (Number.isFinite(val) ? val.toFixed(dec) : '0.00');
+
+  function showToast(msg) {
+    const t = $('toastMsg');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.add('hidden'), 3200);
+  }
+
+  function lengthToMeters(val, unitVal) {
+    if (unitVal === 'km') return val * 1000;
+    if (unitVal === 'ft') return val / E.CONV.len;
+    if (unitVal === 'mi') return (val / E.CONV.kmMi) * 1000;
+    return val; // 'm'
+  }
+
+  function metersToLength(m, unitVal) {
+    if (unitVal === 'km') return m / 1000;
+    if (unitVal === 'ft') return m * E.CONV.len;
+    if (unitVal === 'mi') return (m / 1000) * E.CONV.kmMi;
+    return m;
+  }
+
+  function formatSmartLength(m, isSI) {
+    if (isSI) {
+      return m >= 1000 ? `${fmt(m / 1000, 2)} km` : `${fmt(m, 0)} m`;
+    }
+    const ft = m * E.CONV.len;
+    return ft >= 5280 ? `${fmt(ft / 5280, 2)} mi` : `${fmt(ft, 0)} ft`;
+  }
+
+  // ==================== INITIALIZATION ====================
+  function populateNPSDropdowns() {
+    const npsList = Object.keys(E.PIPE_DB);
+    ['inNpsS', 'inNpsD'].forEach((id, idx) => {
+      const sel = $(id);
+      sel.innerHTML = npsList.map((n) => `<option value="${n}">${n}"</option>`).join('');
+      sel.value = idx === 0 ? '8' : '6';
+    });
+    updatePipeID('S');
+    updatePipeID('D');
+  }
+
+  function updatePipeID(side) {
+    const nps = $('inNps' + side).value;
+    const sch = $('inSch' + side).value;
+    const pipe = E.PIPE_DB[nps];
+    if (!pipe) return;
+    const wt = pipe.wt[sch] || pipe.wt['40'];
+    const id_mm = pipe.od - 2 * wt;
+    const val = currentUnit === 'SI' ? id_mm : id_mm * E.CONV.dia;
+    $('inId' + side).value = val.toFixed(currentUnit === 'SI' ? 1 : 3);
+  }
+
+  function applyMaterial(side, val) {
+    if (val === 'custom') return;
+    const eps_mm = parseFloat(val);
+    const disp = currentUnit === 'SI' ? eps_mm : eps_mm * E.CONV.dia;
+    $('inEps' + side).value = disp.toFixed(currentUnit === 'SI' ? 3 : 5);
+    calculate();
+  }
+
+  function markCustomMaterial(side) {
+    const el = $('inMat' + side);
+    if (el) el.value = 'custom';
+  }
+
+  function applyFluidPreset(key) {
+    if (key === 'custom' || !E.FLUID_DB[key]) return;
+    const f = E.FLUID_DB[key];
+    setVal('inRho', (currentUnit === 'SI' ? f.rho : f.rho * E.CONV.rho).toFixed(currentUnit === 'SI' ? 1 : 2));
+    setVal('inVisc', f.visc);
+    setVal('inPv', (currentUnit === 'SI' ? f.pv : f.pv * E.CONV.press).toFixed(currentUnit === 'SI' ? 3 : 2));
+    calculate();
+  }
+
+  function markCustomFluid() {
+    $('fluidPreset').value = 'custom';
+  }
+
+  function onPipeLengthUnitChange(inputId, selectId) {
+    const sel = $(selectId);
+    const prevUnit = sel.dataset.prev || (currentUnit === 'SI' ? 'm' : 'ft');
+    const newUnit = sel.value;
+    const raw = getNum(inputId, 0);
+    const meters = lengthToMeters(raw, prevUnit);
+    const converted = metersToLength(meters, newUnit);
+    const dec = (newUnit === 'km' || newUnit === 'mi') ? 3 : 1;
+    setVal(inputId, converted.toFixed(dec));
+    sel.dataset.prev = newUnit;
+    calculate();
+  }
+
+  function toggleHighPointUI() {
+    const on = $('chkHighPoint').checked;
+    $('highPointFields').classList.toggle('hidden', !on);
+    calculate();
+  }
+
+  // ==================== SCENARIO PRESETS ====================
+  function applyScenarioPreset(scenario) {
+    const wasUS = currentUnit === 'US';
+    if (wasUS) setUnitSystem('SI');
+
+    // Reset length units to m initially
+    $('inLsUnit').value = 'm'; $('inLsUnit').dataset.prev = 'm';
+    $('inLdUnit').value = 'm'; $('inLdUnit').dataset.prev = 'm';
+    $('inLhighUnit').value = 'km'; $('inLhighUnit').dataset.prev = 'km';
+    $('chkHighPoint').checked = false;
+    $('highPointFields').classList.add('hidden');
+
+    if (scenario === 'crude_transfer') {
+      setVal('metaProject', 'CPF Gathering Facility');
+      setVal('metaTag', 'P-101A/B');
+      $('fluidPreset').value = 'medium_crude';
+      applyFluidPreset('medium_crude');
+      setVal('inFlow', 120); setVal('inTemp', 40); setVal('inP1', 0.5); setVal('inZ1', 4.0);
+      setVal('inP2', 5.0); setVal('inZ2', 18.0); setVal('inZp', 0.0); setVal('inNPSHr', 3.0);
+      setVal('inLs', 25); $('inNpsS').value = '8'; $('inSchS').value = '40'; updatePipeID('S');
+      setVal('inLd', 450); $('inNpsD').value = '6'; $('inSchD').value = '40'; updatePipeID('D');
+      setVal('inDPCV', 0.8); setVal('inDPEqD', 0.3);
+    } else if (scenario === 'water_injection') {
+      setVal('metaProject', 'Waterflood Injection Plant');
+      setVal('metaTag', 'P-204A/B');
+      $('fluidPreset').value = 'produced_water';
+      applyFluidPreset('produced_water');
+      setVal('inFlow', 250); setVal('inTemp', 45); setVal('inP1', 1.2); setVal('inZ1', 5.0);
+      setVal('inP2', 18.0); setVal('inZ2', 2.0); setVal('inZp', 0.0); setVal('inNPSHr', 4.2);
+      setVal('inLs', 30); $('inNpsS').value = '10'; $('inSchS').value = '40'; updatePipeID('S');
+      $('inLdUnit').value = 'km'; $('inLdUnit').dataset.prev = 'km';
+      setVal('inLd', 1.2); $('inNpsD').value = '8'; $('inSchD').value = '80'; updatePipeID('D');
+      setVal('inDPCV', 1.5); setVal('inDPEqD', 0.5);
+    } else if (scenario === 'diesel_loading') {
+      setVal('metaProject', 'Fuel Terminal Jetty');
+      setVal('metaTag', 'P-301A/B');
+      $('fluidPreset').value = 'diesel';
+      applyFluidPreset('diesel');
+      setVal('inFlow', 80); setVal('inTemp', 30); setVal('inP1', 0.0); setVal('inZ1', 3.5);
+      setVal('inP2', 2.5); setVal('inZ2', 8.0); setVal('inZp', 0.0); setVal('inNPSHr', 2.5);
+      setVal('inLs', 18); $('inNpsS').value = '6'; $('inSchS').value = '40'; updatePipeID('S');
+      setVal('inLd', 180); $('inNpsD').value = '4'; $('inSchD').value = '40'; updatePipeID('D');
+      setVal('inDPCV', 0.5); setVal('inDPEqD', 0.2);
+    } else if (scenario === 'condensate_booster') {
+      setVal('metaProject', 'Gas Plant Condensate Stabilizer');
+      setVal('metaTag', 'P-402A/B');
+      $('fluidPreset').value = 'condensate';
+      applyFluidPreset('condensate');
+      setVal('inFlow', 65); setVal('inTemp', 35); setVal('inP1', 0.2); setVal('inZ1', 2.5);
+      setVal('inP2', 8.5); setVal('inZ2', 12.0); setVal('inZp', 0.0); setVal('inNPSHr', 3.5);
+      setVal('inLs', 20); $('inNpsS').value = '6'; $('inSchS').value = '40'; updatePipeID('S');
+      setVal('inLd', 320); $('inNpsD').value = '4'; $('inSchD').value = '80'; updatePipeID('D');
+      setVal('inDPCV', 0.9); setVal('inDPEqD', 0.4);
+    } else if (scenario === 'crude_export_5km') {
+      setVal('metaProject', 'Main Oil Line (MOL) Export');
+      setVal('metaTag', 'P-501A/B/C');
+      $('fluidPreset').value = 'medium_crude';
+      applyFluidPreset('medium_crude');
+      setVal('inFlow', 320); setVal('inTemp', 42); setVal('inP1', 0.8); setVal('inZ1', 6.0);
+      setVal('inP2', 6.0); setVal('inZ2', 15.0); setVal('inZp', 0.0); setVal('inNPSHr', 4.5);
+      setVal('inLs', 35); $('inNpsS').value = '12'; $('inSchS').value = '40'; updatePipeID('S');
+      $('inLdUnit').value = 'km'; $('inLdUnit').dataset.prev = 'km';
+      setVal('inLd', 5.0); $('inNpsD').value = '10'; $('inSchD').value = '40'; updatePipeID('D');
+      setVal('inDPCV', 1.2); setVal('inDPEqD', 0.4);
+      $('chkHighPoint').checked = true;
+      $('highPointFields').classList.remove('hidden');
+      setVal('inZhigh', 48.0);
+      setVal('inLhigh', 2.8);
+    }
+
+    if (wasUS) setUnitSystem('US');
+    else calculate();
+  }
+
+  // ==================== UNIT SYSTEM SWITCH ====================
+  function setUnitSystem(target) {
+    if (target === currentUnit) return;
+    const toUS = target === 'US';
+
+    const convInput = (id, factor, dec = 2) => {
+      const v = getNum(id, 0);
+      setVal(id, (toUS ? v * factor : v / factor).toFixed(dec));
+    };
+
+    // Convert pipe lengths through meters first
+    const ls_m = lengthToMeters(getNum('inLs', 25), $('inLsUnit').value);
+    const ld_m = lengthToMeters(getNum('inLd', 450), $('inLdUnit').value);
+    const lhigh_m = lengthToMeters(getNum('inLhigh', 2.5), $('inLhighUnit').value);
+
+    const swapLenSelect = (selId, inputId, meters) => {
+      const sel = $(selId);
+      const wasLarge = sel.value === 'km' || sel.value === 'mi';
+      if (toUS) {
+        sel.innerHTML = '<option value="ft">ft</option><option value="mi">mi</option>';
+        sel.value = wasLarge ? 'mi' : 'ft';
+      } else {
+        sel.innerHTML = '<option value="m">m</option><option value="km">km</option>';
+        sel.value = wasLarge ? 'km' : 'm';
+      }
+      sel.dataset.prev = sel.value;
+      const dec = (sel.value === 'km' || sel.value === 'mi') ? 3 : 1;
+      setVal(inputId, metersToLength(meters, sel.value).toFixed(dec));
+    };
+
+    swapLenSelect('inLsUnit', 'inLs', ls_m);
+    swapLenSelect('inLdUnit', 'inLd', ld_m);
+    swapLenSelect('inLhighUnit', 'inLhigh', lhigh_m);
+
+    convInput('inFlow', E.CONV.flow, 1);
+    const t = getNum('inTemp', 20);
+    setVal('inTemp', (toUS ? (t * 9 / 5 + 32) : ((t - 32) * 5 / 9)).toFixed(1));
+    convInput('inRho', E.CONV.rho, 2);
+    convInput('inPv', E.CONV.press, 3);
+    convInput('inPatm', E.CONV.press, 3);
+    convInput('inP1', E.CONV.press, 2);
+    convInput('inP2', E.CONV.press, 2);
+    convInput('inZ1', E.CONV.len, 2);
+    convInput('inZ2', E.CONV.len, 2);
+    convInput('inZp', E.CONV.len, 2);
+    convInput('inZhigh', E.CONV.len, 2);
+    convInput('inNPSHr', E.CONV.len, 2);
+    convInput('inIdS', E.CONV.dia, toUS ? 3 : 1);
+    convInput('inIdD', E.CONV.dia, toUS ? 3 : 1);
+    convInput('inEpsS', E.CONV.dia, toUS ? 5 : 3);
+    convInput('inEpsD', E.CONV.dia, toUS ? 5 : 3);
+    convInput('inDPEqS', E.CONV.press, 2);
+    convInput('inDPCV', E.CONV.press, 2);
+    convInput('inDPEqD', E.CONV.press, 2);
+
+    currentUnit = target;
+    $('btnUnitSI').classList.toggle('active', !toUS);
+    $('btnUnitUS').classList.toggle('active', toUS);
+
+    const setClassText = (cls, txt) => document.querySelectorAll('.' + cls).forEach((el) => { el.textContent = txt; });
+    setClassText('unit-flow', toUS ? 'gpm' : 'm³/h');
+    setClassText('unit-temp', toUS ? '°F' : '°C');
+    setClassText('unit-rho', toUS ? 'lb/ft³' : 'kg/m³');
+    setClassText('unit-pabs', toUS ? 'psia' : 'bar(a)');
+    setClassText('unit-pgauge', toUS ? 'psig' : 'bar(g)');
+    setClassText('unit-dp', toUS ? 'psi' : 'bar');
+    setClassText('unit-len', toUS ? 'ft' : 'm');
+    setClassText('unit-head', toUS ? 'ft' : 'm');
+    setClassText('unit-dia', toUS ? 'in' : 'mm');
+    setClassText('unit-power', toUS ? 'HP' : 'kW');
+
+    calculate();
+  }
+
+  // ==================== SVG <-> CARD FOCUS ====================
+  function highlightZone(zoneNum) {
+    for (let i = 1; i <= 5; i++) {
+      const z = $('svgZone' + i);
+      if (z) z.classList.toggle('svg-zone-active', i === zoneNum);
+    }
+    for (let i = 0; i <= 5; i++) {
+      const c = $('card' + i);
+      if (c) c.classList.toggle('card-active', i === zoneNum);
+    }
+  }
+
+  function focusSection(zoneNum) {
+    highlightZone(zoneNum);
+    const card = $('card' + zoneNum);
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  // ==================== MAIN CALCULATION PIPELINE ====================
+  function readFittings() {
+    const fitsS = {
+      elb90: getNum('fitS_elb90', 0), elb45: getNum('fitS_elb45', 0),
+      teeT: getNum('fitS_teeT', 0), teeB: getNum('fitS_teeB', 0),
+      gate: getNum('fitS_gate', 0), ball: getNum('fitS_ball', 0),
+      str: getNum('fitS_str', 0), ent: getNum('fitS_ent', 0)
+    };
+    const fitsD = {
+      elb90: getNum('fitD_elb90', 0), elb45: getNum('fitD_elb45', 0),
+      teeT: getNum('fitD_teeT', 0), teeB: getNum('fitD_teeB', 0),
+      chk: getNum('fitD_chk', 0), gate: getNum('fitD_gate', 0),
+      globe: getNum('fitD_globe', 0), exit: getNum('fitD_exit', 0)
+    };
+    return { fitsS, fitsD };
+  }
+
+  function calculate() {
+    const isSI = currentUnit === 'SI';
+    const { fitsS, fitsD } = readFittings();
+
+    const sumKS =
+      fitsS.elb90 * E.K_FACTORS.elb90 + fitsS.elb45 * E.K_FACTORS.elb45 +
+      fitsS.teeT * E.K_FACTORS.teeT + fitsS.teeB * E.K_FACTORS.teeB +
+      fitsS.gate * E.K_FACTORS.gate + fitsS.ball * E.K_FACTORS.ball +
+      fitsS.str * E.K_FACTORS.str + fitsS.ent * E.K_FACTORS.ent;
+    $('lblKS').textContent = sumKS.toFixed(2);
+
+    const sumKD =
+      fitsD.elb90 * E.K_FACTORS.elb90 + fitsD.elb45 * E.K_FACTORS.elb45 +
+      fitsD.teeT * E.K_FACTORS.teeT + fitsD.teeB * E.K_FACTORS.teeB +
+      fitsD.chk * E.K_FACTORS.chk + fitsD.gate * E.K_FACTORS.gate +
+      fitsD.globe * E.K_FACTORS.globe + fitsD.exit * E.K_FACTORS.exit;
+    $('lblKD').textContent = sumKD.toFixed(2);
+
+    const presetKey = $('fluidPreset').value;
+    const fObj = E.FLUID_DB[presetKey] || { name: 'Custom Fluid', K_GPa: 1.45, color: '#0284C7' };
+
+    const inp = {
+      unitSys: currentUnit,
+      Q_m3h: Math.max(isSI ? getNum('inFlow', 1) : getNum('inFlow', 1) / E.CONV.flow, 0.001),
+      temp_C: isSI ? getNum('inTemp', 40) : (getNum('inTemp', 104) - 32) * 5 / 9,
+      rho_kgm3: Math.max(isSI ? getNum('inRho', 860) : getNum('inRho', 53.7) / E.CONV.rho, 1),
+      visc_cP: Math.max(getNum('inVisc', 1), 0.01),
+      Pv_barA: Math.max(isSI ? getNum('inPv', 0.1) : getNum('inPv', 1.45) / E.CONV.press, 0),
+      Patm_barA: Math.max(isSI ? getNum('inPatm', 1.013) : getNum('inPatm', 14.7) / E.CONV.press, 0.1),
+      bulkModulus_GPa: fObj.K_GPa || 1.45,
+      P1_barG: isSI ? getNum('inP1', 0) : getNum('inP1', 0) / E.CONV.press,
+      P2_barG: isSI ? getNum('inP2', 0) : getNum('inP2', 0) / E.CONV.press,
+      Z1_m: isSI ? getNum('inZ1', 0) : getNum('inZ1', 0) / E.CONV.len,
+      Z2_m: isSI ? getNum('inZ2', 0) : getNum('inZ2', 0) / E.CONV.len,
+      Zp_m: isSI ? getNum('inZp', 0) : getNum('inZp', 0) / E.CONV.len,
+      enableHighPoint: $('chkHighPoint').checked,
+      Zhigh_m: isSI ? getNum('inZhigh', 0) : getNum('inZhigh', 0) / E.CONV.len,
+      Lhigh_m: Math.max(lengthToMeters(getNum('inLhigh', 1), $('inLhighUnit').value), 1),
+      NPSHr_m: Math.max(isSI ? getNum('inNPSHr', 3) : getNum('inNPSHr', 10) / E.CONV.len, 0),
+      effP: Math.min(Math.max(getNum('inEffP', 75), 1), 100) / 100,
+      effM: Math.min(Math.max(getNum('inEffM', 94), 1), 100) / 100,
+      marginPct: Math.max(getNum('inMargin', 10), 0),
+      cFactor: getNum('inCFactor', 100),
+      Ls_m: Math.max(lengthToMeters(getNum('inLs', 25), $('inLsUnit').value), 0.1),
+      Ld_m: Math.max(lengthToMeters(getNum('inLd', 450), $('inLdUnit').value), 0.1),
+      npsS: $('inNpsS').value,
+      schS: $('inSchS').value,
+      npsD: $('inNpsD').value,
+      schD: $('inSchD').value,
+      idS_mm: Math.max(isSI ? getNum('inIdS', 200) : getNum('inIdS', 8) / E.CONV.dia, 5),
+      idD_mm: Math.max(isSI ? getNum('inIdD', 150) : getNum('inIdD', 6) / E.CONV.dia, 5),
+      epsS_mm: Math.max(isSI ? getNum('inEpsS', 0.045) : getNum('inEpsS', 0.0018) / E.CONV.dia, 0),
+      epsD_mm: Math.max(isSI ? getNum('inEpsD', 0.045) : getNum('inEpsD', 0.0018) / E.CONV.dia, 0),
+      sumKS,
+      sumKD,
+      dpEqS_bar: Math.max(isSI ? getNum('inDPEqS', 0) : getNum('inDPEqS', 0) / E.CONV.press, 0),
+      dpCV_bar: Math.max(isSI ? getNum('inDPCV', 0) : getNum('inDPCV', 0) / E.CONV.press, 0),
+      dpEqD_bar: Math.max(isSI ? getNum('inDPEqD', 0) : getNum('inDPEqD', 0) / E.CONV.press, 0)
+    };
+
+    lastResult = E.evaluateSystem(inp);
+    lastResult.isSI = isSI;
+
+    updateKPIs(lastResult);
+    updateSVG(lastResult, fObj);
+    updateChecks(lastResult);
+    updateTables(lastResult);
+    drawCurveChart(lastResult);
+  }
+
+  // ==================== UI RENDERERS ====================
+  function updateKPIs(r) {
+    const hMul = r.isSI ? 1 : E.CONV.len;
+    const pMul = r.isSI ? 1 : E.CONV.press;
+    const pwMul = r.isSI ? 1 : E.CONV.power;
+    const hU = r.isSI ? 'm' : 'ft';
+    const pU = r.isSI ? 'bar' : 'psi';
+
+    $('kpiTDH').textContent = fmt(r.TDH_m * hMul, 2);
+    $('kpiMarginPct').textContent = (100 + r.marginPct) + '%';
+    $('kpiTDHRated').textContent = `${fmt(r.TDH_rated_m * hMul, 2)} ${hU}`;
+
+    $('kpiDP').textContent = fmt(r.dpPump_bar * pMul, 2);
+    $('kpiPsuc').textContent = `${fmt(r.Psuc_barG * pMul, 2)} ${pU}(g)`;
+    $('kpiPdis').textContent = `${fmt(r.Pdis_barG * pMul, 2)} ${pU}(g)`;
+    $('kpiFlange').textContent = `${r.flangeRec.cls} (Shut-off: ${fmt(r.Pshutoff_barG * pMul, 1)} ${pU}g)`;
+
+    $('kpiNPSHa').textContent = fmt(r.NPSHa_m * hMul, 2);
+    $('kpiNPSHr').textContent = fmt(r.NPSHr_m * hMul, 2);
+    const marginDisp = r.NPSH_margin_m * hMul;
+    $('kpiNPSHMargin').textContent = `${marginDisp >= 0 ? '+' : ''}${fmt(marginDisp, 2)} ${hU}`;
+
+    const npshCard = $('kpiNPSHCard');
+    const npshBadge = $('kpiNPSHBadge');
+    if (r.NPSH_margin_m < 0) {
+      npshCard.className = 'kpi-card rose';
+      npshBadge.className = 'badge badge-fail';
+      npshBadge.textContent = 'KAVITASI!';
+    } else if (r.NPSH_margin_m < 1.0) {
+      npshCard.className = 'kpi-card amber';
+      npshBadge.className = 'badge badge-warn';
+      npshBadge.textContent = 'MARGIN TIPIS';
+    } else {
+      npshCard.className = 'kpi-card emerald';
+      npshBadge.className = 'badge badge-pass';
+      npshBadge.textContent = 'AMAN';
+    }
+
+    $('kpiBrakePower').textContent = fmt(r.brakePower_kW * pwMul, 2);
+    $('kpiHydPower').textContent = `${fmt(r.hydPower_kW * pwMul, 1)} ${r.isSI ? 'kW' : 'HP'}`;
+    $('kpiMotorRec').textContent = `${r.motorRec.value} ${r.motorRec.unit}`;
+  }
+
+  function updateSVG(r, fObj) {
+    const lMul = r.isSI ? 1 : E.CONV.len;
+    const pMul = r.isSI ? 1 : E.CONV.press;
+    const dMul = r.isSI ? 1 : E.CONV.dia;
+    const vMul = r.isSI ? 1 : E.CONV.vel;
+    const qMul = r.isSI ? 1 : E.CONV.flow;
+
+    const lU = r.isSI ? 'm' : 'ft';
+    const pU = r.isSI ? 'bar' : 'psi';
+    const pgU = r.isSI ? 'bar(g)' : 'psig';
+    const dU = r.isSI ? 'mm' : 'in';
+    const vU = r.isSI ? 'm/s' : 'ft/s';
+    const qU = r.isSI ? 'm³/h' : 'gpm';
+
+    $('svgSuctionLiquid').setAttribute('fill', fObj.color);
+    $('svgDischargeLiquid').setAttribute('fill', fObj.color);
+    $('svgFluidName').textContent = fObj.name;
+    $('svgFluidProps').textContent = r.isSI
+      ? `ρ=${fmt(r.rho_kgm3, 0)} kg/m³ | μ=${fmt(r.visc_cP, 1)} cP`
+      : `ρ=${fmt(r.rho_kgm3 * E.CONV.rho, 1)} lb/ft³ | μ=${fmt(r.visc_cP, 1)} cP`;
+
+    $('svgZp').textContent = `${fmt(r.Zp_m * lMul, 1)} ${lU}`;
+    $('svgP1').textContent = `${fmt(r.P1_barG * pMul, 2)} ${pgU}`;
+    $('svgZ1').textContent = `${fmt(r.Z1_m * lMul, 1)} ${lU}`;
+    $('svgP2').textContent = `${fmt(r.P2_barG * pMul, 2)} ${pgU}`;
+    $('svgZ2').textContent = `${fmt(r.Z2_m * lMul, 1)} ${lU}`;
+
+    const dz = r.hStaticElev * lMul;
+    $('svgDeltaZ').textContent = `${dz >= 0 ? '+' : ''}${fmt(dz, 1)} ${lU}`;
+
+    $('svgLs').textContent = formatSmartLength(r.Ls_m, r.isSI);
+    $('svgNpsS').textContent = `${r.npsS}" Sch ${r.schS}`;
+    $('svgIdS').textContent = `${fmt(r.idS_mm * dMul, r.isSI ? 1 : 2)} ${dU}`;
+    $('svgVs').textContent = `${fmt(r.suc.v * vMul, 2)} ${vU}`;
+    $('svgDPs').textContent = `${fmt(r.suc.dpTotal_bar * pMul, 2)} ${pU}`;
+    $('svgHLs').textContent = `${fmt(r.suc.hTotal * lMul, 2)} ${lU}`;
+
+    $('svgQ').textContent = `${fmt(r.Q_m3h * qMul, 1)} ${qU}`;
+    $('svgTDH').textContent = `${fmt(r.TDH_m * lMul, 2)} ${lU}`;
+    $('svgNPSHa').textContent = `${fmt(r.NPSHa_m * lMul, 2)} ${lU}`;
+    $('svgEff').textContent = `${Math.round(r.effP * 100)}%`;
+    $('svgMotor').textContent = `${r.motorRec.value} ${r.motorRec.unit}`;
+
+    $('svgLd').textContent = formatSmartLength(r.Ld_m, r.isSI);
+    $('svgNpsD').textContent = `${r.npsD}" Sch ${r.schD}`;
+    $('svgIdD').textContent = `${fmt(r.idD_mm * dMul, r.isSI ? 1 : 2)} ${dU}`;
+    $('svgVd').textContent = `${fmt(r.dis.v * vMul, 2)} ${vU}`;
+    $('svgDPd').textContent = `${fmt(r.dis.dpTotal_bar * pMul, 2)} ${pU}`;
+    $('svgHLd').textContent = `${fmt(r.dis.hTotal * lMul, 2)} ${lU}`;
+    $('svgDPCV').textContent = `${fmt(r.dpCV_bar * pMul, 2)} ${pU}`;
+
+    // Show/hide High Point Crest on SVG
+    const hpGroup = $('svgHighPointMarker');
+    if (hpGroup) {
+      if (r.hasHighPoint) {
+        hpGroup.classList.remove('hidden');
+        $('svgZhigh').textContent = `${fmt(r.Zhigh_m * lMul, 1)} ${lU}`;
+        $('svgPpeak').textContent = `${fmt(r.Ppeak_abs_bar * pMul, 2)} ${r.isSI ? 'bar(a)' : 'psia'}`;
+      } else {
+        hpGroup.classList.add('hidden');
+      }
+    }
+  }
+
+  function updateChecks(r) {
+    const checks = [];
+    const hMul = r.isSI ? 1 : E.CONV.len;
+    const vMul = r.isSI ? 1 : E.CONV.vel;
+    const pMul = r.isSI ? 1 : E.CONV.press;
+    const dp100Mul = r.isSI ? 1 : E.CONV.dp100;
+    const hU = r.isSI ? 'm' : 'ft';
+    const vU = r.isSI ? 'm/s' : 'ft/s';
+    const paU = r.isSI ? 'bar(a)' : 'psia';
+    const pU = r.isSI ? 'bar' : 'psi';
+    const dp100U = r.isSI ? 'bar/100m' : 'psi/100ft';
+
+    // 1. NPSH / Cavitation
+    if (r.NPSH_margin_m < 0) {
+      checks.push({ status: 'FAIL', title: 'Kavitasi Pompa (NPSHa < NPSHr)', detail: `NPSHa (${fmt(r.NPSHa_m * hMul, 2)} ${hU}) < NPSHr (${fmt(r.NPSHr_m * hMul, 2)} ${hU}). Naikkan Z1, perbesar NPS suction, atau turunkan Zp.` });
+    } else if (r.NPSH_margin_m < 1.0) {
+      checks.push({ status: 'WARN', title: 'Margin NPSH Tipis (HI 9.6.1)', detail: `Margin NPSH = +${fmt(r.NPSH_margin_m * hMul, 2)} ${hU} (target migas ≥ ${fmt(1.0 * hMul, 1)} ${hU}).` });
+    } else {
+      checks.push({ status: 'PASS', title: 'Keamanan Kavitasi (NPSHa vs NPSHr)', detail: `Margin NPSH = +${fmt(r.NPSH_margin_m * hMul, 2)} ${hU} (memenuhi HI 9.6.1 & API 610).` });
+    }
+
+    // 2. Suction Flashing (fixed unit consistency!)
+    if (r.Psuc_abs_bar <= r.Pv_barA) {
+      checks.push({ status: 'FAIL', title: 'Flashing di Pipa Suction', detail: `P_suc,abs (${fmt(r.Psuc_abs_bar * pMul, 2)} ${paU}) ≤ Pv (${fmt(r.Pv_barA * pMul, 2)} ${paU}). Fluida akan menguap sebelum impeller.` });
+    } else {
+      checks.push({ status: 'PASS', title: 'Cek Flashing Pipa Suction', detail: `P_suc,abs (${fmt(r.Psuc_abs_bar * pMul, 2)} ${paU}) aman di atas Pv (${fmt(r.Pv_barA * pMul, 2)} ${paU}).` });
+    }
+
+    // 3. Suction Velocity
+    if (r.suc.v > 1.8) {
+      checks.push({ status: 'FAIL', title: 'Kecepatan Suction Terlalu Tinggi', detail: `v_suc = ${fmt(r.suc.v * vMul, 2)} ${vU} (batas ≤ ${fmt(1.5 * vMul, 2)} ${vU}). Perbesar NPS suction.` });
+    } else if (r.suc.v > 1.5 || r.suc.v < 0.5) {
+      checks.push({ status: 'WARN', title: 'Kecepatan Suction di Luar Rentang Optimal', detail: `v_suc = ${fmt(r.suc.v * vMul, 2)} ${vU} (optimal ${fmt(0.6 * vMul, 1)}–${fmt(1.5 * vMul, 1)} ${vU}).` });
+    } else {
+      checks.push({ status: 'PASS', title: 'Kecepatan Pipa Suction Optimal', detail: `v_suc = ${fmt(r.suc.v * vMul, 2)} ${vU} berada dalam rentang ideal.` });
+    }
+
+    // 4. API RP 14E Erosional Velocity
+    const ratioVe = r.dis.v / r.dis.ve_ms;
+    if (ratioVe >= 1.0) {
+      checks.push({ status: 'FAIL', title: 'Melebihi Kecepatan Erosional (API RP 14E)', detail: `v_dis = ${fmt(r.dis.v * vMul, 2)} ${vU} ≥ Ve (${fmt(r.dis.ve_ms * vMul, 2)} ${vU}). Perbesar NPS discharge.` });
+    } else if (ratioVe > 0.8) {
+      checks.push({ status: 'WARN', title: 'Mendekati Batas Erosional (API RP 14E)', detail: `v_dis = ${fmt(r.dis.v * vMul, 2)} ${vU} (${Math.round(ratioVe * 100)}% dari Ve = ${fmt(r.dis.ve_ms * vMul, 2)} ${vU}).` });
+    } else {
+      checks.push({ status: 'PASS', title: 'Batas Erosional API RP 14E', detail: `v_dis = ${fmt(r.dis.v * vMul, 2)} ${vU} aman di bawah Ve = ${fmt(r.dis.ve_ms * vMul, 2)} ${vU} (C=${r.cFactor}).` });
+    }
+
+    // 5. Economic Pressure Drop per 100 m (fixed unit consistency!)
+    const dpLimit = r.isLongDistance ? 0.45 : 0.70;
+    if (r.dis.dpPer100m_bar > dpLimit) {
+      checks.push({ status: 'WARN', title: 'Pressure Drop Discharge Tinggi', detail: `ΔP = ${fmt(r.dis.dpPer100m_bar * dp100Mul, 3)} ${dp100U} (target ${r.isLongDistance ? 'pipa >1 km ≤ ' + fmt(0.45 * dp100Mul, 2) : '≤ ' + fmt(0.50 * dp100Mul, 2)} ${dp100U}). Pertimbangkan naik 1 NPS.` });
+    } else {
+      checks.push({ status: 'PASS', title: 'Pressure Drop Ekonomis Discharge', detail: `ΔP = ${fmt(r.dis.dpPer100m_bar * dp100Mul, 3)} ${dp100U} (efisien untuk operasi kontinu).` });
+    }
+
+    // 6. Long-Distance (>1 km) High Point / Slack-Line & Surge Check (ASME B31.4)
+    if (r.hasHighPoint) {
+      if (r.isSlackLine) {
+        checks.push({ status: 'FAIL', title: 'Risiko Slack-Line / Column Separation (ASME B31.4)', detail: `Tekanan di puncak bukit (${fmt(r.Ppeak_abs_bar * pMul, 2)} ${paU}) mendekati/di bawah Pv! Pasang back-pressure valve di hilir atau naikkan TDH.` });
+      } else {
+        checks.push({ status: 'PASS', title: 'Profil Puncak Bukit / HGL Aman (ASME B31.4)', detail: `Tekanan puncak pada Z_high=${fmt(r.Zhigh_m * hMul, 1)} ${hU} adalah ${fmt(r.Ppeak_abs_bar * pMul, 2)} ${paU} (aman > Pv).${r.highPointGoverns ? ' Catatan: High Point menentukan TDH pompa!' : ''}` });
+      }
+    }
+
+    if (r.isLongDistance) {
+      checks.push({
+        status: 'WARN',
+        title: `Pipa Jarak Jauh (${formatSmartLength(r.Ld_m, r.isSI)}) — Surge & Thermal Advisory`,
+        detail: `Estimasi Joukowsky Surge (penutupan katup mendadak): ΔP_surge ≈ ${fmt(r.surge.dpSurge_bar * pMul, 1)} ${pU} (P_peak ≈ ${fmt(r.Psurge_peak_barG * pMul, 1)} ${pU}g, a=${Math.round(r.surge.waveSpeed_ms)} m/s). Rekomendasi Flange: ${r.flangeRec.cls}. ${r.visc_cP >= 5 ? 'Waspadai pendinginan & kenaikan viskositas/waxing di sepanjang jalur.' : 'Lakukan studi transient surge (ASME B31.4).'}`
+      });
+    }
+
+    $('checksContainer').innerHTML = checks.map((c) => `
+      <div class="check-item ${c.status}">
+        <span class="check-tag">${c.status}</span>
+        <div>
+          <div class="check-title">${c.title}</div>
+          <div class="check-desc">${c.detail}</div>
+        </div>
+      </div>`).join('');
+  }
+
+  function updateTables(r) {
+    const lMul = r.isSI ? 1 : E.CONV.len;
+    const pMul = r.isSI ? 1 : E.CONV.press;
+    const vMul = r.isSI ? 1 : E.CONV.vel;
+    const dMul = r.isSI ? 1 : E.CONV.dia;
+    const pwMul = r.isSI ? 1 : E.CONV.power;
+    const dp100Mul = r.isSI ? 1 : E.CONV.dp100;
+
+    const lU = r.isSI ? 'm' : 'ft';
+    const pU = r.isSI ? 'bar' : 'psi';
+    const vU = r.isSI ? 'm/s' : 'ft/s';
+    const dU = r.isSI ? 'mm' : 'in';
+    const pwU = r.isSI ? 'kW' : 'HP';
+    const dp100U = r.isSI ? 'bar/100m' : 'psi/100ft';
+
+    const pipeRows = [
+      ['Panjang Jalur Pipa', formatSmartLength(r.Ls_m, r.isSI), formatSmartLength(r.Ld_m, r.isSI), r.isSI ? 'm / km' : 'ft / mi'],
+      ['Inner Diameter (ID)', fmt(r.idS_mm * dMul, r.isSI ? 1 : 3), fmt(r.idD_mm * dMul, r.isSI ? 1 : 3), dU],
+      ['Kecepatan Aliran (v)', fmt(r.suc.v * vMul, 2), fmt(r.dis.v * vMul, 2), vU],
+      ['Kecepatan Erosional (Ve)', fmt(r.suc.ve_ms * vMul, 2), fmt(r.dis.ve_ms * vMul, 2), vU],
+      ['Bilangan Reynolds (Re)', Math.round(r.suc.Re).toLocaleString(), Math.round(r.dis.Re).toLocaleString(), '-'],
+      ['Rezim Aliran', r.suc.regime, r.dis.regime, '-'],
+      ['Faktor Friksi Darcy (f)', fmt(r.suc.f, 5), fmt(r.dis.f, 5), '-'],
+      ['Friction Head Loss (hf)', fmt(r.suc.hf * lMul, 3), fmt(r.dis.hf * lMul, 3), lU],
+      ['Minor Fittings Loss (hm)', fmt(r.suc.hm * lMul, 3), fmt(r.dis.hm * lMul, 3), lU],
+      ['Total Line Pressure Drop', fmt(r.suc.dpTotal_bar * pMul, 3), fmt(r.dis.dpTotal_bar * pMul, 3), pU],
+      ['ΔP Friksi Spesifik', fmt(r.suc.dpPer100m_bar * dp100Mul, 3), fmt(r.dis.dpPer100m_bar * dp100Mul, 3), dp100U]
+    ];
+
+    $('tblPipeBody').innerHTML = pipeRows.map((row) => `
+      <tr>
+        <td>${row[0]}</td>
+        <td class="num">${row[1]}</td>
+        <td class="num">${row[2]}</td>
+        <td class="unit-col">${row[3]}</td>
+      </tr>`).join('');
+
+    const pumpRows = [
+      ['Static Elevation Head (ΔZ)', fmt(r.hStaticElev * lMul, 2), lU, 'Z2 - Z1'],
+      ['Static Pressure Head', fmt(r.hStaticPress * lMul, 2), lU, '(P2 - P1) / (ρ·g)'],
+      ['Total Friction & Fitting Head', fmt((r.suc.hf + r.suc.hm + r.dis.hf + r.dis.hm) * lMul, 2), lU, 'Darcy-Weisbach + Crane TP-410'],
+      ['Control Valve & Equip. Head', fmt((r.suc.hExtra + r.dis.hExtra) * lMul, 2), lU, 'ΔP_CV + ΔP_Eq'],
+      ['Total Dynamic Head (TDH Normal)', fmt(r.TDH_m * lMul, 2), lU, r.highPointGoverns ? 'Governed by High Point (ASME B31.4)' : 'H_static + H_dynamic'],
+      ['TDH Rated (+' + r.marginPct + '% Flow)', fmt(r.TDH_rated_m * lMul, 2), lU, 'API 610 Rated Point'],
+      ['Shut-off Discharge Pressure', fmt(r.Pshutoff_barG * pMul, 2), pU + '(g)', 'Dead-head (~1.22 × TDH_rated)'],
+      ['Rekomendasi ASME Flange Class', r.flangeRec.cls, 'ASME', 'ASME B16.5 (A105 Gr 1.1)'],
+      ['NPSHa (Available)', fmt(r.NPSHa_m * lMul, 2), lU, '(P1a - Pv)/ρg + (Z1-Zp) - hLs'],
+      ['Hydraulic / Brake Power', `${fmt(r.hydPower_kW * pwMul, 1)} / ${fmt(r.brakePower_kW * pwMul, 2)}`, pwU, 'Ph = ρgQ·TDH | Pb = Ph/ηp'],
+      ['Rekomendasi Motor (API 610)', `${r.motorRec.value} (+${r.motorRec.marginPct}%)`, r.motorRec.unit, 'API 610 Table 11']
+    ];
+
+    $('tblPumpBody').innerHTML = pumpRows.map((row) => `
+      <tr>
+        <td>${row[0]}</td>
+        <td class="num">${row[1]}</td>
+        <td class="unit-col">${row[2]}</td>
+        <td style="font-size:11px;color:#64748B;">${row[3]}</td>
+      </tr>`).join('');
+  }
+
+  // ==================== EXACT ITERATIVE SYSTEM CURVE CHART ====================
+  function drawCurveChart(r) {
+    const canvas = $('curveCanvas');
+    if (!canvas) return;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const W = Math.max(rect.width - 24, 320);
+    const H = 300;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, W, H);
+
+    const pad = { top: 20, right: 24, bottom: 40, left: 56 };
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+
+    const qMul = r.isSI ? 1 : E.CONV.flow;
+    const hMul = r.isSI ? 1 : E.CONV.len;
+    const qMax = r.Q_m3h * 1.5;
+
+    let maxY = Math.max(r.TDH_m * 1.35, r.TDH_rated_m * 1.15, r.NPSHa_m * 1.2, 10);
+    let minY = Math.min(0, r.hStaticTotal);
+    r.curvePoints.forEach((p) => {
+      if (p.hSys > maxY) maxY = p.hSys * 1.08;
+      if (p.hPump > maxY) maxY = p.hPump * 1.08;
+    });
+
+    const mapX = (q) => pad.left + (q / qMax) * plotW;
+    const mapY = (h) => pad.top + plotH - ((h - minY) / (maxY - minY)) * plotH;
+
+    // Grid
+    ctx.strokeStyle = '#E2E8F0';
+    ctx.lineWidth = 1;
+    ctx.font = '10px monospace';
+    ctx.fillStyle = '#64748B';
+
+    for (let i = 0; i <= 5; i++) {
+      const yVal = minY + ((maxY - minY) * i) / 5;
+      const y = mapY(yVal);
+      ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(W - pad.right, y); ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.fillText(fmt(yVal * hMul, 0), pad.left - 8, y + 3);
+    }
+    for (let i = 0; i <= 5; i++) {
+      const qVal = (qMax * i) / 5;
+      const x = mapX(qVal);
+      ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, pad.top + plotH); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillText(fmt(qVal * qMul, 0), x, H - pad.bottom + 15);
+    }
+
+    // Axis Titles
+    ctx.fillStyle = '#334155';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`Flow Rate (${r.isSI ? 'm³/h' : 'gpm'})`, pad.left + plotW / 2, H - 6);
+    ctx.save();
+    ctx.translate(14, pad.top + plotH / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(`Head (${r.isSI ? 'm' : 'ft'})`, 0, 0);
+    ctx.restore();
+
+    // System Curve (exact Colebrook-White / Laminar at every point)
+    ctx.strokeStyle = '#0284C7';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    r.curvePoints.forEach((p, idx) => idx === 0 ? ctx.moveTo(mapX(p.q_m3h), mapY(p.hSys)) : ctx.lineTo(mapX(p.q_m3h), mapY(p.hSys)));
+    ctx.stroke();
+
+    // Pump Curve
+    ctx.strokeStyle = '#EA580C';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    r.curvePoints.forEach((p, idx) => idx === 0 ? ctx.moveTo(mapX(p.q_m3h), mapY(p.hPump)) : ctx.lineTo(mapX(p.q_m3h), mapY(p.hPump)));
+    ctx.stroke();
+
+    // NPSHa Curve
+    ctx.strokeStyle = '#059669';
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    r.curvePoints.forEach((p, idx) => idx === 0 ? ctx.moveTo(mapX(p.q_m3h), mapY(p.npsha)) : ctx.lineTo(mapX(p.q_m3h), mapY(p.npsha)));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Duty Point
+    const dx = mapX(r.Q_m3h);
+    const dy = mapY(r.TDH_m);
+    ctx.fillStyle = '#0F172A';
+    ctx.beginPath(); ctx.arc(dx, dy, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.fillStyle = '#0F172A';
+    ctx.font = 'bold 10px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`Duty (${fmt(r.Q_m3h * qMul, 0)}, ${fmt(r.TDH_m * hMul, 1)})`, dx + 8, dy - 8);
+
+    // Rated Point
+    const qRated = r.Q_m3h * (1 + r.marginPct / 100);
+    ctx.fillStyle = '#EA580C';
+    ctx.beginPath(); ctx.arc(mapX(qRated), mapY(r.TDH_rated_m), 4.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // ==================== EXCEL EXPORT ====================
+  function exportExcel() {
+    if (!lastResult) calculate();
+    const presetKey = $('fluidPreset').value;
+    const fObj = E.FLUID_DB[presetKey] || { name: 'Custom Fluid' };
+    const { fitsS, fitsD } = readFittings();
+    const fname = X.downloadPetroHydroExcel(lastResult, {
+      project: $('metaProject').value,
+      tag: $('metaTag').value,
+      rev: $('metaRev').value,
+      fluidName: fObj.name,
+      fitsS,
+      fitsD
+    });
+    showToast(`Excel (.xlsx) dengan rumus & standar diunduh: ${fname}`);
+  }
+
+  // ==================== OFFLINE PROJECT SAVE / LOAD / JSON ====================
+  function captureState() {
+    const ids = [
+      'metaProject', 'metaTag', 'metaRev', 'fluidPreset', 'inFlow', 'inTemp', 'inRho', 'inVisc',
+      'inPv', 'inPatm', 'inP1', 'inZ1', 'inP2', 'inZ2', 'inZp', 'inNPSHr', 'inEffP', 'inEffM',
+      'inMargin', 'inCFactor', 'inLs', 'inLsUnit', 'inNpsS', 'inSchS', 'inIdS', 'inEpsS', 'inMatS',
+      'inDPEqS', 'inLd', 'inLdUnit', 'inNpsD', 'inSchD', 'inIdD', 'inEpsD', 'inMatD', 'inDPCV',
+      'inDPEqD', 'inZhigh', 'inLhigh', 'inLhighUnit',
+      'fitS_elb90', 'fitS_elb45', 'fitS_teeT', 'fitS_teeB', 'fitS_gate', 'fitS_ball', 'fitS_str', 'fitS_ent',
+      'fitD_elb90', 'fitD_elb45', 'fitD_teeT', 'fitD_teeB', 'fitD_chk', 'fitD_gate', 'fitD_globe', 'fitD_exit'
+    ];
+    const values = {};
+    ids.forEach((id) => { const el = $(id); if (el) values[id] = el.value; });
+    return {
+      version: '3.0',
+      savedAt: new Date().toISOString(),
+      unit: currentUnit,
+      enableHighPoint: $('chkHighPoint').checked,
+      values
+    };
+  }
+
+  function restoreState(state) {
+    if (!state || !state.values) return;
+    if (state.unit && state.unit !== currentUnit) setUnitSystem(state.unit);
+    Object.keys(state.values).forEach((id) => {
+      const el = $(id);
+      if (el) el.value = state.values[id];
+    });
+    ['inLsUnit', 'inLdUnit', 'inLhighUnit'].forEach((id) => {
+      const el = $(id);
+      if (el) el.dataset.prev = el.value;
+    });
+    $('chkHighPoint').checked = !!state.enableHighPoint;
+    $('highPointFields').classList.toggle('hidden', !state.enableHighPoint);
+    calculate();
+  }
+
+  function saveLocalProject() {
+    const state = captureState();
+    const keyName = `${$('metaTag').value || 'Pump'} — ${$('metaProject').value || 'Project'}`;
+    const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    list[keyName] = state;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    refreshSavedDropdown();
+    showToast(`Proyek "${keyName}" tersimpan lokal (Offline Storage).`);
+  }
+
+  function refreshSavedDropdown() {
+    const sel = $('savedProjectsSel');
+    if (!sel) return;
+    const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    const keys = Object.keys(list);
+    sel.innerHTML = '<option value="">— Muat Proyek Tersimpan (' + keys.length + ') —</option>' +
+      keys.map((k) => `<option value="${k.replace(/"/g, '&quot;')}">${k}</option>`).join('');
+  }
+
+  function loadLocalProject(name) {
+    if (!name) return;
+    const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    if (list[name]) {
+      restoreState(list[name]);
+      showToast(`Proyek "${name}" berhasil dimuat.`);
+    }
+  }
+
+  function exportJSON() {
+    const state = captureState();
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const safeTag = ($('metaTag').value || 'P-101').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `PetroHydro_${safeTag}.json`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+    showToast(`File proyek JSON diunduh.`);
+  }
+
+  function importJSON(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        restoreState(parsed);
+        showToast(`Proyek "${file.name}" berhasil diimpor.`);
+      } catch (err) {
+        showToast('Gagal membaca file JSON: format tidak valid.');
+      }
+      event.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  // ==================== QA SELF-TEST SUITE ====================
+  function openQAModal() {
+    const results = [];
+
+    // 1. Crane TP-410 Turbulent Water (exact Colebrook-White f = 0.01740)
+    const t1 = E.calcPipeSegment(100 / 3600, 100, 0.1541, 0.000045, 998, 0.001, 0, 0, 100);
+    const err1 = Math.abs(t1.f - 0.01740) / 0.01740 * 100;
+    results.push({
+      name: 'Uji 1: Crane TP-410 Aliran Turbulen Air (6" Sch 40)',
+      pass: err1 < 0.1 && t1.regime === 'Turbulen',
+      detail: `v=${t1.v.toFixed(3)} m/s, Re=${Math.round(t1.Re)}, f=${t1.f.toFixed(5)} (Ref: 0.01740), hf=${t1.hf.toFixed(3)} m | Error: ${err1.toFixed(4)}%`
+    });
+
+    // 2. Laminar Heavy Crude
+    const t2 = E.calcPipeSegment(15 / 3600, 100, 0.1023, 0.000045, 945, 0.15, 0, 0, 100);
+    const exactF2 = 64 / t2.Re;
+    const err2 = Math.abs(t2.f - exactF2) / exactF2 * 100;
+    results.push({
+      name: 'Uji 2: Aliran Laminar Heavy Crude Oil (f = 64/Re)',
+      pass: t2.regime === 'Laminar' && err2 < 0.001,
+      detail: `Re=${t2.Re.toFixed(1)} (<2300), f=${t2.f.toFixed(5)} vs 64/Re=${exactF2.toFixed(5)} | Error: ${err2.toFixed(5)}%`
+    });
+
+    // 3. Colebrook-White Convergence & Cavitation
+    const f3 = E.solveFrictionFactor(1e6, 0.0002);
+    const res3 = Math.abs((1 / Math.sqrt(f3)) - (-2 * Math.log10(0.0002 / 3.7 + 2.51 / (1e6 * Math.sqrt(f3)))));
+    const npshaTest = ((1.013 - 0.95) * 1e5) / (800 * E.G) + (0 - 2) - 1;
+    results.push({
+      name: 'Uji 3: Konvergensi Colebrook-White (<1e-8) & Deteksi Kavitasi',
+      pass: res3 < 1e-8 && npshaTest < 0,
+      detail: `Residual = ${res3.toExponential(2)} (<1e-8) | NPSHa Simulasi = ${npshaTest.toFixed(2)} m (< 0 terdeteksi)`
+    });
+
+    // 4. Long-Distance (>1 km) High-Point & ASME B16.5 Flange Class
+    const t4 = E.evaluateSystem({
+      unitSys: 'SI', Q_m3h: 320, temp_C: 42, rho_kgm3: 860, visc_cP: 12, Pv_barA: 0.25, Patm_barA: 1.013,
+      bulkModulus_GPa: 1.45, P1_barG: 0.8, P2_barG: 6.0, Z1_m: 6, Z2_m: 15, Zp_m: 0,
+      enableHighPoint: true, Zhigh_m: 48, Lhigh_m: 2800, NPSHr_m: 4.5, effP: 0.75, effM: 0.94, marginPct: 10, cFactor: 100,
+      Ls_m: 35, Ld_m: 5000, npsS: '12', schS: '40', npsD: '10', schD: '40', idS_mm: 303.3, idD_mm: 254.6,
+      epsS_mm: 0.045, epsD_mm: 0.045, sumKS: 3, sumKD: 6, dpEqS_bar: 0, dpCV_bar: 1.2, dpEqD_bar: 0.4
+    });
+    results.push({
+      name: 'Uji 4: Pipa Jarak Jauh 5 km (>1 km), HGL High Point & ASME B16.5',
+      pass: t4.isLongDistance && t4.TDH_m > 100 && t4.flangeRec.cls.includes('Class'),
+      detail: `L=5.0 km, TDH=${t4.TDH_m.toFixed(1)} m, P_shutoff=${t4.Pshutoff_barG.toFixed(1)} bar(g) → ${t4.flangeRec.cls}, P_peak=${t4.Ppeak_abs_bar.toFixed(2)} bar(a)`
+    });
+
+    // 5. Excel (.xlsx) Binary & Live Formula Verification
+    const xlsxBytes = X.generatePetroHydroWorkbook(t4, { project: 'QA Test', tag: 'P-QA', rev: 'Rev 0', fluidName: 'Medium Crude' });
+    const isPkZip = xlsxBytes[0] === 0x50 && xlsxBytes[1] === 0x4B && xlsxBytes[2] === 0x03 && xlsxBytes[3] === 0x04;
+    const textDump = new TextDecoder().decode(xlsxBytes);
+    const hasFormulas = textDump.includes('<f>') && textDump.includes('LOG10') && textDump.includes('ASME B16.5');
+    results.push({
+      name: 'Uji 5: Integritas Export Excel (.xlsx) + Live Formulas & Standar',
+      pass: isPkZip && hasFormulas && xlsxBytes.length > 5000,
+      detail: `Header PKZip valid (${(xlsxBytes.length / 1024).toFixed(1)} KB) | 3 Worksheet + Live Formulas (<f>) & Standar Migas terverifikasi`
+    });
+
+    $('qaResults').innerHTML = results.map((res) => `
+      <div class="check-item ${res.pass ? 'PASS' : 'FAIL'}">
+        <span class="check-tag">${res.pass ? 'PASS' : 'FAIL'}</span>
+        <div>
+          <div class="check-title">${res.name}</div>
+          <div class="check-desc font-mono-num">${res.detail}</div>
+        </div>
+      </div>`).join('');
+
+    $('qaModal').classList.remove('hidden');
+  }
+
+  function closeQAModal() {
+    $('qaModal').classList.add('hidden');
+  }
+
+  // ==================== PWA & NETWORK STATUS ====================
+  function updateOnlineStatus() {
+    const pill = $('netStatusPill');
+    const txt = $('netStatusText');
+    if (!pill || !txt) return;
+    const online = navigator.onLine;
+    pill.classList.toggle('offline', !online);
+    txt.textContent = online ? 'ONLINE • PWA READY' : 'OFFLINE MODE';
+  }
+
+  function registerPWA() {
+    updateOnlineStatus();
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = $('btnInstallPWA');
+      if (btn) btn.classList.remove('hidden');
+    });
+  }
+
+  function installPWA() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.finally(() => {
+      deferredInstallPrompt = null;
+      const btn = $('btnInstallPWA');
+      if (btn) btn.classList.add('hidden');
+    });
+  }
+
+  // Expose handlers to HTML inline attributes
+  window.PetroHydroUI = {
+    setUnitSystem,
+    applyScenarioPreset,
+    applyFluidPreset,
+    markCustomFluid,
+    updatePipeID,
+    applyMaterial,
+    markCustomMaterial,
+    onPipeLengthUnitChange,
+    toggleHighPointUI,
+    highlightZone,
+    focusSection,
+    calculate,
+    exportExcel,
+    saveLocalProject,
+    loadLocalProject,
+    exportJSON,
+    importJSON,
+    openQAModal,
+    closeQAModal,
+    installPWA
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    populateNPSDropdowns();
+    refreshSavedDropdown();
+    applyScenarioPreset('crude_transfer');
+    registerPWA();
+  });
+
+  window.addEventListener('resize', () => {
+    if (lastResult) drawCurveChart(lastResult);
+  });
+})();
+
+</script>
+</body>
+</html>

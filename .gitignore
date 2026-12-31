@@ -1,0 +1,3 @@
+node_modules/
+tests/*.xlsx
+.DS_Store
