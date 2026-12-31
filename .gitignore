@@ -1,3 +1,4 @@
 node_modules/
+data/
 tests/*.xlsx
 .DS_Store
